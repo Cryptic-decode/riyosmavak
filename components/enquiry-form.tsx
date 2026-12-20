@@ -5,15 +5,20 @@ import { enquiryTypes, siteConfig } from "@/data/site";
 
 export function EnquiryForm() {
   const [status, setStatus] = useState("");
+  const [statusType, setStatusType] = useState<"success" | "error" | "">("");
+  const [whatsappUrl, setWhatsappUrl] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    const data = new FormData(event.currentTarget);
+    const form = event.currentTarget;
+    const data = new FormData(form);
     const name = String(data.get("name") ?? "").trim();
     const phone = String(data.get("phone") ?? "").trim();
     const subject = String(data.get("subject") ?? "").trim();
     const message = String(data.get("message") ?? "").trim();
+    const company = String(data.get("company") ?? "").trim();
 
     const whatsappMessage = [
       "Hello Riyos Mavak, I would like to make an enquiry.",
@@ -22,13 +27,39 @@ export function EnquiryForm() {
       `Enquiry: ${subject}`,
       `Details: ${message}`,
     ].join("\n");
+    const nextWhatsappUrl = `https://wa.me/${siteConfig.whatsapp}?text=${encodeURIComponent(whatsappMessage)}`;
 
-    window.open(
-      `https://wa.me/${siteConfig.whatsapp}?text=${encodeURIComponent(whatsappMessage)}`,
-      "_blank",
-      "noopener,noreferrer",
-    );
-    setStatus("Your enquiry has been prepared in WhatsApp. Send it there to reach our team.");
+    setStatus("");
+    setStatusType("");
+    setWhatsappUrl(nextWhatsappUrl);
+    setIsSubmitting(true);
+
+    try {
+      const response = await fetch("/api/enquiries", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, phone, subject, message, company }),
+      });
+
+      const result = (await response.json()) as { message?: string };
+
+      if (!response.ok) {
+        throw new Error(result.message || "We could not submit your enquiry.");
+      }
+
+      form.reset();
+      setStatus("Your enquiry has been received. Our team will follow up with you.");
+      setStatusType("success");
+    } catch (error) {
+      setStatus(
+        error instanceof Error
+          ? `${error.message} You can still reach us on WhatsApp.`
+          : "We could not submit your enquiry. You can still reach us on WhatsApp.",
+      );
+      setStatusType("error");
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -73,11 +104,25 @@ export function EnquiryForm() {
         />
       </label>
 
-      <button className="button button--dark" type="submit">
-        Continue on WhatsApp
+      <label className="form-honeypot" aria-hidden="true">
+        Company website
+        <input name="company" type="text" tabIndex={-1} autoComplete="off" />
+      </label>
+
+      <button className="button button--dark" type="submit" disabled={isSubmitting}>
+        {isSubmitting ? "Sending enquiry…" : "Send enquiry"}
       </button>
+      {whatsappUrl ? (
+        <a className="form-whatsapp-link" href={whatsappUrl} target="_blank" rel="noreferrer">
+          Continue on WhatsApp <span aria-hidden="true">↗</span>
+        </a>
+      ) : null}
       <p className="form-note">No payment is required to make an enquiry.</p>
-      <p className="form-status" role="status" aria-live="polite">
+      <p
+        className={`form-status${statusType ? ` form-status--${statusType}` : ""}`}
+        role="status"
+        aria-live="polite"
+      >
         {status}
       </p>
     </form>

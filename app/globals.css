@@ -276,6 +276,12 @@ img {
   transform: translateY(-2px);
 }
 
+.button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+  transform: none;
+}
+
 .button--gold {
   background: var(--gold);
   color: var(--ink);
@@ -677,7 +683,32 @@ textarea:focus {
 
 .form-status {
   min-height: 1.2rem;
+}
+
+.form-status--success {
   color: #356d45;
+}
+
+.form-status--error {
+  color: #9a352f;
+}
+
+.form-whatsapp-link {
+  width: fit-content;
+  border-bottom: 1px solid rgba(32, 33, 31, 0.42);
+  padding-bottom: 0.18rem;
+  font-size: 0.86rem;
+  font-weight: 680;
+}
+
+.form-honeypot {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .site-footer {
