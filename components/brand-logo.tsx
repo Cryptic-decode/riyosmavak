@@ -9,10 +9,10 @@ export function BrandLogo({ inverse = false }: BrandLogoProps) {
     <span className={`brand-logo${inverse ? " brand-logo--inverse" : ""}`}>
       <span className="brand-logo__mark">
         <Image
-          src="/brand/riyos-mavak-mark.png"
+          src="/brand/riyos-mavak-mark.svg"
           alt=""
-          width={76}
-          height={66}
+          width={100}
+          height={90}
           sizes="46px"
           priority
         />

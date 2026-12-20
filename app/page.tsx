@@ -102,7 +102,7 @@ export default async function Home() {
             <div className="material-card__image">
               <Image
                 src="/images/cement-warehouse-lagos.webp"
-                alt="Plain cement bags stacked in a local warehouse"
+                alt="Lafarge Elephant cement bags stacked in a local warehouse"
                 fill
                 sizes="(max-width: 760px) 100vw, 58vw"
               />
@@ -140,23 +140,32 @@ export default async function Home() {
         <div className="section-heading section-heading--light">
           <p className="eyebrow">One dependable partner</p>
           <h2>Support beyond a single delivery.</h2>
+          <p>
+            From materials and block production to property and trade enquiries, choose the
+            support you need and start a direct conversation with our team.
+          </p>
         </div>
 
         <div className="services-grid">
-          {services.map((service) => (
+          {services.map((service, index) => (
             <article
               key={service.title}
               className={`service-card ${service.className}`.trim()}
             >
-              <div>
+              <span className="service-card__number">
+                {String(index + 1).padStart(2, "0")}
+              </span>
+              <div className="service-card__body">
                 <h3>{service.title}</h3>
                 <p>{service.description}</p>
               </div>
-              {service.title === "Project-based supply" ? (
-                <Link href="#enquiry">Discuss your project</Link>
-              ) : (
-                <span aria-hidden="true">↗</span>
-              )}
+              <Link
+                className="service-card__link"
+                href="#enquiry"
+                aria-label={`Enquire about ${service.title.toLowerCase()}`}
+              >
+                Enquire <span aria-hidden="true">↗</span>
+              </Link>
             </article>
           ))}
         </div>

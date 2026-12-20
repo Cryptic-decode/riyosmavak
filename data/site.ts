@@ -26,13 +26,13 @@ export const services = [
     title: "Building materials supply",
     description:
       "Cement and essential construction materials for individual builders, contractors and active sites.",
-    className: "service-card--wide",
+    className: "",
   },
   {
     title: "Block production",
     description:
       "Concrete blocks prepared for common residential and commercial building requirements.",
-    className: "service-card--tall",
+    className: "",
   },
   {
     title: "Property services",
@@ -50,7 +50,7 @@ export const services = [
     title: "Project-based supply",
     description:
       "Share your schedule and expected quantities so we can plan around your project.",
-    className: "service-card--accent",
+    className: "service-card--featured",
   },
 ] as const;
 

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 90" role="img" aria-labelledby="title">
+  <title id="title">Riyos Mavak brand mark</title>
+  <path
+    fill="#d7a553"
+    fill-rule="evenodd"
+    d="M8 8h34c15 0 25 9 25 23 0 9-4 16-12 21l7 8L92 8v24L50 80 8 32V8Zm18 14 17 19c5-1 8-4 8-9 0-6-4-10-11-10H26Z"
+  />
+  <path fill="#d7a553" d="M8 48v32h29L8 48ZM92 48v32H63l29-32Z" />
+</svg>
