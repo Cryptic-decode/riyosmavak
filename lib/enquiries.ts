@@ -3,6 +3,7 @@ import { enquiryTypes } from "@/data/site";
 export type EnquiryInput = {
   name: string;
   phone: string;
+  email?: string;
   subject: string;
   message: string;
   company?: string;
@@ -32,6 +33,7 @@ export function validateEnquiry(input: unknown): EnquiryValidationResult {
 
   const name = readString(values.name);
   const phone = readString(values.phone);
+  const email = readString(values.email);
   const subject = readString(values.subject);
   const message = readString(values.message);
 
@@ -41,6 +43,10 @@ export function validateEnquiry(input: unknown): EnquiryValidationResult {
 
   if (phone.length < 7 || phone.length > 30) {
     return { success: false, message: "Enter a valid phone number." };
+  }
+
+  if (email && (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) {
+    return { success: false, message: "Enter a valid email address." };
   }
 
   if (!validSubjects.has(subject)) {
@@ -56,6 +62,6 @@ export function validateEnquiry(input: unknown): EnquiryValidationResult {
 
   return {
     success: true,
-    data: { name, phone, subject, message },
+    data: { name, phone, ...(email ? { email } : {}), subject, message },
   };
 }

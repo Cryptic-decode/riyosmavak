@@ -1,13 +1,25 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import Select from "react-select";
 import { enquiryTypes, siteConfig } from "@/data/site";
+
+type EnquiryOption = {
+  label: string;
+  value: string;
+};
+
+const enquiryOptions: EnquiryOption[] = enquiryTypes.map((type) => ({
+  label: type,
+  value: type,
+}));
 
 export function EnquiryForm() {
   const [status, setStatus] = useState("");
   const [statusType, setStatusType] = useState<"success" | "error" | "">("");
   const [whatsappUrl, setWhatsappUrl] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [selectedSubject, setSelectedSubject] = useState<EnquiryOption | null>(null);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -16,7 +28,8 @@ export function EnquiryForm() {
     const data = new FormData(form);
     const name = String(data.get("name") ?? "").trim();
     const phone = String(data.get("phone") ?? "").trim();
-    const subject = String(data.get("subject") ?? "").trim();
+    const email = String(data.get("email") ?? "").trim();
+    const subject = selectedSubject?.value ?? "";
     const message = String(data.get("message") ?? "").trim();
     const company = String(data.get("company") ?? "").trim();
 
@@ -24,6 +37,7 @@ export function EnquiryForm() {
       "Hello Riyos Mavak, I would like to make an enquiry.",
       `Name: ${name}`,
       `Phone: ${phone}`,
+      ...(email ? [`Email: ${email}`] : []),
       `Enquiry: ${subject}`,
       `Details: ${message}`,
     ].join("\n");
@@ -38,7 +52,7 @@ export function EnquiryForm() {
       const response = await fetch("/api/enquiries", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, phone, subject, message, company }),
+        body: JSON.stringify({ name, phone, email, subject, message, company }),
       });
 
       const result = (await response.json()) as { message?: string };
@@ -48,6 +62,7 @@ export function EnquiryForm() {
       }
 
       form.reset();
+      setSelectedSubject(null);
       setStatus("Your enquiry has been received. Our team will follow up with you.");
       setStatusType("success");
     } catch (error) {
@@ -83,16 +98,34 @@ export function EnquiryForm() {
       </div>
 
       <label>
-        What do you need?
-        <select name="subject" required defaultValue="">
-          <option value="" disabled>
-            Choose an enquiry type
-          </option>
-          {enquiryTypes.map((type) => (
-            <option key={type}>{type}</option>
-          ))}
-        </select>
+        <span className="field-label">
+          Email address <small>Optional</small>
+        </span>
+        <input
+          name="email"
+          type="email"
+          autoComplete="email"
+          placeholder="you@example.com"
+        />
       </label>
+
+      <div className="form-field">
+        <label htmlFor="enquiry-subject">What do you need?</label>
+        <Select<EnquiryOption, false>
+          inputId="enquiry-subject"
+          instanceId="enquiry-subject"
+          name="subject"
+          options={enquiryOptions}
+          value={selectedSubject}
+          onChange={setSelectedSubject}
+          placeholder="Choose an enquiry type"
+          classNamePrefix="enquiry-select"
+          isDisabled={isSubmitting}
+          isSearchable={false}
+          required
+          unstyled
+        />
+      </div>
 
       <label>
         Tell us more

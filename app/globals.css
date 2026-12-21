@@ -644,6 +644,24 @@ label {
   font-weight: 650;
 }
 
+.form-field {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.field-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.field-label small {
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 500;
+}
+
 input,
 select,
 textarea {
@@ -661,6 +679,111 @@ textarea {
 
 textarea {
   resize: vertical;
+}
+
+.enquiry-select__control {
+  display: flex;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: space-between;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: #faf8f2;
+  cursor: pointer;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.enquiry-select__control--is-focused {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(215, 165, 83, 0.17);
+}
+
+.enquiry-select__control--is-disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.enquiry-select__value-container {
+  display: grid;
+  flex: 1;
+  padding: 0.78rem 0.95rem;
+}
+
+.enquiry-select__placeholder,
+.enquiry-select__single-value,
+.enquiry-select__input-container {
+  grid-area: 1 / 1;
+  margin: 0;
+}
+
+.enquiry-select__placeholder {
+  color: #77736b;
+  font-size: 0.94rem;
+  font-weight: 450;
+}
+
+.enquiry-select__single-value,
+.enquiry-select__input-container {
+  color: var(--ink);
+  font-size: 0.94rem;
+  font-weight: 450;
+}
+
+.enquiry-select__indicators {
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+}
+
+.enquiry-select__indicator-separator {
+  width: 1px;
+  height: 1.5rem;
+  background: var(--line);
+}
+
+.enquiry-select__dropdown-indicator {
+  display: grid;
+  padding: 0 0.8rem;
+  color: var(--muted);
+  place-items: center;
+  transition: color 180ms ease, transform 180ms ease;
+}
+
+.enquiry-select__control--menu-is-open .enquiry-select__dropdown-indicator {
+  color: var(--ink);
+  transform: rotate(180deg);
+}
+
+.enquiry-select__menu {
+  z-index: 10;
+  margin-top: 0.45rem;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--white);
+  box-shadow: 0 16px 34px rgba(32, 33, 31, 0.14);
+}
+
+.enquiry-select__menu-list {
+  padding: 0.35rem;
+}
+
+.enquiry-select__option {
+  border-radius: 0.55rem;
+  padding: 0.75rem 0.8rem;
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.enquiry-select__option--is-focused {
+  background: var(--paper);
+}
+
+.enquiry-select__option--is-selected {
+  background: var(--gold);
+  color: var(--ink);
 }
 
 input:focus,

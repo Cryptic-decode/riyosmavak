@@ -16,12 +16,12 @@ Open [http://localhost:3000](http://localhost:3000).
 ## Supabase setup
 
 1. Create a Supabase project.
-2. Run `supabase/migrations/202612200001_create_enquiries.sql` in the Supabase SQL editor.
+2. Run the SQL files in `supabase/migrations` in filename order using the Supabase SQL editor.
 3. Copy `.env.example` to `.env.local`.
-4. Add the project URL and service role key from the Supabase project settings.
+4. Add the project URL and server-only secret key from Supabase **Settings → API Keys**.
 5. Restart the development server.
 
-The service role key is server-only. Never rename it with a `NEXT_PUBLIC_` prefix or expose it in client code.
+Use the key beginning with `sb_secret_`. The legacy `service_role` key is also supported, but the publishable key is not a substitute. Never give a secret key a `NEXT_PUBLIC_` prefix or expose it in client code.
 
 Without Supabase credentials, the form offers WhatsApp as a fallback and does not discard the customer's message.
 
