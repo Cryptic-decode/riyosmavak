@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
-import { loginAdmin, type LoginState } from "@/app/admin/login/actions";
+import { loginAdmin, type LoginState } from "@/app/admin/actions";
 
 const initialState: LoginState = { message: "" };
 

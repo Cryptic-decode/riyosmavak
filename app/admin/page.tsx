@@ -2,8 +2,9 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { BrandLogo } from "@/components/brand-logo";
 import { EnquiryStatusSelect } from "@/components/admin/enquiry-status-select";
+import { LoginForm } from "@/components/admin/login-form";
 import { SignOutButton } from "@/components/admin/sign-out-button";
-import { requireAdmin } from "@/lib/admin-auth";
+import { getAdmin } from "@/lib/admin-auth";
 import type { EnquiryStatus } from "@/lib/enquiries";
 import { createAdminClient } from "@/lib/supabase/server";
 
@@ -34,8 +35,43 @@ function DashboardSkeleton() {
   );
 }
 
-async function AdminDashboard() {
-  const admin = await requireAdmin();
+function AdminLogin() {
+  return (
+    <main className="admin-login">
+      <section className="admin-login__intro">
+        <Link href="/" aria-label="Return to the Riyos Mavak website">
+          <BrandLogo inverse />
+        </Link>
+        <div>
+          <p className="eyebrow">Private workspace</p>
+          <h1>Manage customer enquiries in one place.</h1>
+          <p>Review new requests, follow up with customers and keep each enquiry current.</p>
+        </div>
+        <small>Authorised team members only</small>
+      </section>
+
+      <section className="admin-login__panel" aria-labelledby="admin-login-title">
+        <div className="admin-login__card">
+          <p className="admin-kicker">Riyos Mavak Admin</p>
+          <h2 id="admin-login-title">Welcome back</h2>
+          <p>Sign in with your approved administrator account.</p>
+          <LoginForm />
+          <Link className="admin-login__back" href="/">
+            ← Return to website
+          </Link>
+        </div>
+      </section>
+    </main>
+  );
+}
+
+async function AdminContent() {
+  const admin = await getAdmin();
+
+  if (!admin) {
+    return <AdminLogin />;
+  }
+
   const supabase = createAdminClient();
 
   const { data, error } = supabase
@@ -152,7 +188,7 @@ async function AdminDashboard() {
 export default function AdminPage() {
   return (
     <Suspense fallback={<DashboardSkeleton />}>
-      <AdminDashboard />
+      <AdminContent />
     </Suspense>
   );
 }

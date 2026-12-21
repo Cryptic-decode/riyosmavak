@@ -40,7 +40,7 @@ export async function requireAdmin() {
   const admin = await getAdmin();
 
   if (!admin) {
-    redirect("/admin/login");
+    redirect("/admin");
   }
 
   return admin;
