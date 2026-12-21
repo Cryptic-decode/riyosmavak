@@ -4,15 +4,20 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { BrandLogo } from "@/components/brand-logo";
 import { EnquiryStatusSelect } from "@/components/admin/enquiry-status-select";
+import { InventoryManager } from "@/components/admin/inventory-manager";
 import { SignOutButton } from "@/components/admin/sign-out-button";
 import { enquiryStatuses, type AdminEnquiry, type EnquiryStatus } from "@/lib/enquiries";
+import { getInventoryStatus, type InventoryItem } from "@/lib/inventory";
 
-type PortalView = "overview" | "enquiries";
+type PortalView = "overview" | "inventory" | "enquiries";
 
 type AdminPortalProps = {
+  adminName: string;
   adminEmail: string;
   enquiries: AdminEnquiry[];
-  hasLoadError: boolean;
+  inventory: InventoryItem[];
+  enquiryLoadError: boolean;
+  inventoryLoadError: boolean;
 };
 
 const statusLabels: Record<EnquiryStatus, string> = {
@@ -40,9 +45,9 @@ function getReference(id: string) {
   return `ENQ-${id.replaceAll("-", "").slice(0, 6).toUpperCase()}`;
 }
 
-function getInitials(email: string) {
-  const name = email.split("@")[0] ?? "A";
-  const parts = name.split(/[._-]/).filter(Boolean);
+function getInitials(value: string) {
+  const name = value.includes("@") ? value.split("@")[0] ?? "A" : value;
+  const parts = name.split(/[\s._-]+/).filter(Boolean);
 
   return (parts.length > 1 ? `${parts[0][0]}${parts[1][0]}` : name.slice(0, 2)).toUpperCase();
 }
@@ -68,9 +73,11 @@ function getActivity(enquiries: AdminEnquiry[]) {
   });
 }
 
-function Overview({ enquiries }: { enquiries: AdminEnquiry[] }) {
+function Overview({ enquiries, inventory, inventoryLoadError, onOpenInventory }: { enquiries: AdminEnquiry[]; inventory: InventoryItem[]; inventoryLoadError: boolean; onOpenInventory: () => void }) {
   const activity = getActivity(enquiries);
   const activityMaximum = Math.max(1, ...activity.map((day) => day.count));
+  const activeInventory = inventory.filter((item) => item.availability !== "archived");
+  const inventoryAlerts = activeInventory.filter((item) => ["low_stock", "out_of_stock"].includes(getInventoryStatus(item)));
   const metrics = [
     {
       label: "New enquiries",
@@ -79,19 +86,19 @@ function Overview({ enquiries }: { enquiries: AdminEnquiry[] }) {
       highlighted: true,
     },
     {
-      label: "Contacted",
-      value: enquiries.filter((enquiry) => enquiry.status === "contacted").length,
-      note: "Follow-up started",
+      label: "Inventory items",
+      value: inventoryLoadError ? "—" : activeInventory.length,
+      note: inventoryLoadError ? "Setup required" : "Active catalogue items",
     },
     {
-      label: "Quotes sent",
-      value: enquiries.filter((enquiry) => enquiry.status === "quoted").length,
-      note: "Awaiting customer decision",
+      label: "Stock alerts",
+      value: inventoryLoadError ? "—" : inventoryAlerts.length,
+      note: inventoryLoadError ? "Inventory unavailable" : inventoryAlerts.length ? "Review recommended" : "All levels healthy",
     },
     {
-      label: "Closed",
-      value: enquiries.filter((enquiry) => enquiry.status === "closed").length,
-      note: "Completed conversations",
+      label: "Open enquiries",
+      value: enquiries.filter((enquiry) => enquiry.status !== "closed").length,
+      note: "Require follow-up",
     },
   ];
 
@@ -137,19 +144,23 @@ function Overview({ enquiries }: { enquiries: AdminEnquiry[] }) {
         <article className="admin-panel attention-panel">
           <div className="panel-heading">
             <div>
-              <p>Follow-up queue</p>
-              <h2>Enquiry status</h2>
+              <p>Stock attention</p>
+              <h2>Inventory status</h2>
             </div>
           </div>
           <div className="attention-list">
-            {enquiryStatuses.map((status) => (
-              <div className="attention-row" key={status}>
-                <span className={`status-dot status-dot--${status}`} />
-                <strong>{statusLabels[status]}</strong>
-                <span>{enquiries.filter((enquiry) => enquiry.status === status).length}</span>
-              </div>
-            ))}
+            {inventoryLoadError ? <p className="attention-empty">Apply the inventory migration to begin tracking stock.</p> : activeInventory.length ? [...activeInventory]
+              .sort((a, b) => (a.quantity / Math.max(a.low_stock_threshold, 1)) - (b.quantity / Math.max(b.low_stock_threshold, 1)))
+              .slice(0, 4)
+              .map((item) => (
+                <div className="attention-row" key={item.id}>
+                  <span className={`status-dot inventory-dot--${getInventoryStatus(item)}`} />
+                  <strong>{item.name}</strong>
+                  <span>{item.quantity} {item.unit}</span>
+                </div>
+              )) : <p className="attention-empty">No inventory items yet.</p>}
           </div>
+          <button className="panel-text-button" type="button" onClick={onOpenInventory}>Review inventory →</button>
         </article>
       </div>
 
@@ -275,13 +286,14 @@ function EnquiryBoard({ enquiries }: { enquiries: AdminEnquiry[] }) {
   );
 }
 
-export function AdminPortal({ adminEmail, enquiries, hasLoadError }: AdminPortalProps) {
+export function AdminPortal({ adminName, adminEmail, enquiries, inventory, enquiryLoadError, inventoryLoadError }: AdminPortalProps) {
   const [activeView, setActiveView] = useState<PortalView>("overview");
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const newEnquiries = enquiries.filter((enquiry) => enquiry.status === "new").length;
   const today = todayFormatter.format(new Date());
   const titles: Record<PortalView, string> = {
     overview: "Business overview",
+    inventory: "Inventory management",
     enquiries: "Customer enquiries",
   };
 
@@ -311,7 +323,14 @@ export function AdminPortal({ adminEmail, enquiries, hasLoadError }: AdminPortal
           >
             <span>Overview</span>
           </button>
-          <button type="button" disabled><span>Inventory</span><i>Soon</i></button>
+          <button
+            className={activeView === "inventory" ? "active" : ""}
+            type="button"
+            aria-pressed={activeView === "inventory"}
+            onClick={() => selectView("inventory")}
+          >
+            <span>Inventory</span><i>{inventory.filter((item) => item.availability !== "archived").length}</i>
+          </button>
           <button type="button" disabled><span>Orders</span><i>Soon</i></button>
           <button
             className={activeView === "enquiries" ? "active" : ""}
@@ -345,18 +364,20 @@ export function AdminPortal({ adminEmail, enquiries, hasLoadError }: AdminPortal
             <h1>{titles[activeView]}</h1>
           </div>
           <div className="admin-user">
-            <span>{getInitials(adminEmail)}</span>
-            <div><strong>{adminEmail}</strong><small>Administrator</small></div>
+            <span>{getInitials(adminName)}</span>
+            <div><strong>{adminName}</strong><small>{adminEmail || "Administrator"}</small></div>
           </div>
         </header>
 
-        {hasLoadError ? (
+        {activeView === "overview" && enquiryLoadError ? (
           <div className="admin-state admin-state--error admin-panel">
             <h2>Enquiries could not be loaded</h2>
             <p>Check the Supabase configuration and refresh this page.</p>
           </div>
         ) : activeView === "overview" ? (
-          <Overview enquiries={enquiries} />
+          <Overview enquiries={enquiries} inventory={inventory} inventoryLoadError={inventoryLoadError} onOpenInventory={() => selectView("inventory")} />
+        ) : activeView === "inventory" ? (
+          <InventoryManager items={inventory} hasLoadError={inventoryLoadError} />
         ) : (
           <EnquiryBoard enquiries={enquiries} />
         )}

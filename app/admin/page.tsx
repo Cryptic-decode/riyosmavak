@@ -3,8 +3,9 @@ import { Suspense } from "react";
 import { AdminPortal } from "@/components/admin/admin-portal";
 import { BrandLogo } from "@/components/brand-logo";
 import { LoginForm } from "@/components/admin/login-form";
-import { getAdmin } from "@/lib/admin-auth";
+import { getAdmin, getAdminDisplayName } from "@/lib/admin-auth";
 import type { AdminEnquiry } from "@/lib/enquiries";
+import type { InventoryItem } from "@/lib/inventory";
 import { createAdminClient } from "@/lib/supabase/server";
 
 function DashboardSkeleton() {
@@ -54,15 +55,33 @@ async function AdminContent() {
 
   const supabase = createAdminClient();
 
-  const { data, error } = supabase
-    ? await supabase
-        .from("enquiries")
-        .select("id,name,phone,email,subject,message,status,created_at")
-        .order("created_at", { ascending: false })
-        .limit(100)
-    : { data: null, error: new Error("Database configuration is missing.") };
+  const [enquiryResult, inventoryResult] = supabase
+    ? await Promise.all([
+        supabase
+          .from("enquiries")
+          .select("id,name,phone,email,subject,message,status,created_at")
+          .order("created_at", { ascending: false })
+          .limit(100),
+        supabase
+          .from("inventory")
+          .select("id,name,category,unit,quantity,low_stock_threshold,availability,description,created_at,updated_at")
+          .order("name"),
+      ])
+    : [
+        { data: null, error: new Error("Database configuration is missing.") },
+        { data: null, error: new Error("Database configuration is missing.") },
+      ];
 
-  return <AdminPortal adminEmail={admin.email ?? "Administrator"} enquiries={(data ?? []) as AdminEnquiry[]} hasLoadError={Boolean(error)} />;
+  return (
+    <AdminPortal
+      adminName={getAdminDisplayName(admin)}
+      adminEmail={admin.email ?? ""}
+      enquiries={(enquiryResult.data ?? []) as AdminEnquiry[]}
+      inventory={(inventoryResult.data ?? []) as InventoryItem[]}
+      enquiryLoadError={Boolean(enquiryResult.error)}
+      inventoryLoadError={Boolean(inventoryResult.error)}
+    />
+  );
 }
 
 export default function AdminPage() {

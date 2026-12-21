@@ -23,11 +23,11 @@ export function SignOutButton() {
         Sign out
       </button>
 
-      <dialog className="admin-dialog" ref={dialogRef} aria-labelledby="sign-out-title">
+      <dialog className="admin-dialog admin-dialog--confirm" ref={dialogRef} aria-labelledby="sign-out-title" aria-describedby="sign-out-description">
         <form action={signOutAdmin}>
           <p className="admin-kicker">Confirm sign out</p>
           <h2 id="sign-out-title">Leave the admin workspace?</h2>
-          <p>You will need to enter your account details to return.</p>
+          <p id="sign-out-description">You will need to enter your account details to return.</p>
           <div className="admin-dialog__actions">
             <button type="button" onClick={() => dialogRef.current?.close()}>
               Cancel

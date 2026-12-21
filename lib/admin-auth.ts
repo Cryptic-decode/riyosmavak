@@ -1,5 +1,6 @@
 import "server-only";
 
+import type { User } from "@supabase/supabase-js";
 import { redirect } from "next/navigation";
 import { createAuthClient } from "@/lib/supabase/server";
 
@@ -16,6 +17,15 @@ export function isAllowedAdmin(email: string | undefined) {
   }
 
   return getAllowedAdminEmails().includes(email.toLowerCase());
+}
+
+export function getAdminDisplayName(user: User) {
+  const metadata = user.user_metadata && typeof user.user_metadata === "object"
+    ? user.user_metadata as Record<string, unknown>
+    : {};
+  const value = metadata.display_name ?? metadata.full_name ?? metadata.name;
+
+  return typeof value === "string" && value.trim() ? value.trim() : user.email ?? "Administrator";
 }
 
 export async function getAdmin() {
