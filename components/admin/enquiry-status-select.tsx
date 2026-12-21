@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import Select from "react-select";
 import { updateEnquiryStatus } from "@/app/admin/actions";
 import { enquiryStatuses, type EnquiryStatus } from "@/lib/enquiries";
@@ -21,6 +22,7 @@ type EnquiryStatusSelectProps = {
 };
 
 export function EnquiryStatusSelect({ enquiryId, initialStatus }: EnquiryStatusSelectProps) {
+  const router = useRouter();
   const [selectedStatus, setSelectedStatus] = useState(initialStatus);
   const [error, setError] = useState("");
   const [isPending, startTransition] = useTransition();
@@ -41,7 +43,10 @@ export function EnquiryStatusSelect({ enquiryId, initialStatus }: EnquiryStatusS
       if (!result.success) {
         setSelectedStatus(previousStatus);
         setError(result.message ?? "The status could not be updated.");
+        return;
       }
+
+      router.refresh();
     });
   }
 
