@@ -1,5 +1,8 @@
 import { enquiryTypes } from "@/data/site";
 
+export const enquiryStatuses = ["new", "contacted", "quoted", "closed"] as const;
+export type EnquiryStatus = (typeof enquiryStatuses)[number];
+
 export type EnquiryInput = {
   name: string;
   phone: string;
