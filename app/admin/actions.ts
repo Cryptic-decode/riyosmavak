@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { isAllowedAdmin, requireAdmin } from "@/lib/admin-auth";
 import { enquiryStatuses, type EnquiryStatus } from "@/lib/enquiries";
-import { inventoryAvailability, type InventoryAvailability } from "@/lib/inventory";
+import { inventoryCategories, inventoryStockingMethods, type InventoryStockingMethod } from "@/lib/inventory";
 import { createAdminClient, createAuthClient } from "@/lib/supabase/server";
 
 export type LoginState = {
@@ -74,24 +74,27 @@ export async function saveInventoryItem(formData: FormData): Promise<InventoryAc
   await requireAdmin();
 
   const id = readFormValue(formData, "id");
-  const name = readFormValue(formData, "name");
+  const productName = readFormValue(formData, "product_name");
+  const brandOrVariant = readFormValue(formData, "brand_or_variant");
   const category = readFormValue(formData, "category");
   const unit = readFormValue(formData, "unit");
-  const description = readFormValue(formData, "description");
-  const availability = readFormValue(formData, "availability") as InventoryAvailability;
-  const quantity = Number(readFormValue(formData, "quantity"));
-  const lowStockThreshold = Number(readFormValue(formData, "low_stock_threshold"));
+  const notes = readFormValue(formData, "notes");
+  const stockingMethod = readFormValue(formData, "stocking_method") as InventoryStockingMethod;
+  const stockQuantity = Number(readFormValue(formData, "stock_quantity"));
+  const reorderLevel = Number(readFormValue(formData, "reorder_level"));
+  const sellingPriceValue = readFormValue(formData, "selling_price");
+  const sellingPrice = sellingPriceValue ? Number(sellingPriceValue) : null;
 
-  if (name.length < 2 || name.length > 100 || category.length < 2 || category.length > 80 || unit.length < 1 || unit.length > 30) {
-    return { success: false, message: "Enter a valid item name, category and unit." };
+  if (productName.length < 2 || productName.length > 100 || brandOrVariant.length > 100 || !inventoryCategories.includes(category as (typeof inventoryCategories)[number]) || unit.length < 1 || unit.length > 30) {
+    return { success: false, message: "Enter a valid product, category and unit." };
   }
 
-  if (!Number.isFinite(quantity) || quantity < 0 || !Number.isFinite(lowStockThreshold) || lowStockThreshold < 0) {
+  if (!Number.isFinite(stockQuantity) || stockQuantity < 0 || !Number.isFinite(reorderLevel) || reorderLevel < 0) {
     return { success: false, message: "Quantities must be valid numbers of zero or more." };
   }
 
-  if (!inventoryAvailability.includes(availability) || description.length > 500) {
-    return { success: false, message: "Review the availability and description fields." };
+  if ((sellingPrice !== null && (!Number.isFinite(sellingPrice) || sellingPrice < 0)) || !inventoryStockingMethods.includes(stockingMethod) || notes.length > 500) {
+    return { success: false, message: "Review the price, stocking method and notes." };
   }
 
   const supabase = createAdminClient();
@@ -101,13 +104,15 @@ export async function saveInventoryItem(formData: FormData): Promise<InventoryAc
   }
 
   const values = {
-    name,
+    product_name: productName,
+    brand_or_variant: brandOrVariant || null,
     category,
     unit,
-    quantity,
-    low_stock_threshold: lowStockThreshold,
-    availability,
-    description: description || null,
+    stock_quantity: stockQuantity,
+    reorder_level: reorderLevel,
+    selling_price: sellingPrice,
+    stocking_method: stockingMethod,
+    notes: notes || null,
   };
   const query = id
     ? supabase.from("inventory").update(values).eq("id", id)

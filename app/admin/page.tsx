@@ -64,8 +64,8 @@ async function AdminContent() {
           .limit(100),
         supabase
           .from("inventory")
-          .select("id,name,category,unit,quantity,low_stock_threshold,availability,description,created_at,updated_at")
-          .order("name"),
+          .select("id,product_name,brand_or_variant,category,unit,stock_quantity,reorder_level,selling_price,stocking_method,notes,created_at,updated_at")
+          .order("product_name"),
       ])
     : [
         { data: null, error: new Error("Database configuration is missing.") },

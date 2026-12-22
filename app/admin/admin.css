@@ -551,7 +551,7 @@
 .inventory-dot--in_stock { background: #4f8056; }
 .inventory-dot--low_stock { background: #b97923; }
 .inventory-dot--out_of_stock { background: #a8453e; }
-.inventory-dot--on_request { background: #4e78a6; }
+.inventory-dot--order_only { background: #4e78a6; }
 
 .recent-panel {
   margin-top: 0.85rem;
@@ -709,8 +709,12 @@
 .inventory-status--in_stock { background: #dcebdd; color: #315c37; }
 .inventory-status--low_stock { background: #f6e5bd; color: #79551c; }
 .inventory-status--out_of_stock { background: #f2d9d6; color: #7d342f; }
-.inventory-status--on_request { background: #dce8f2; color: #345a7b; }
-.inventory-status--archived { background: #e7e5e0; color: #686863; }
+.inventory-status--order_only { background: #dce8f2; color: #345a7b; }
+.inventory-status--inactive { background: #e7e5e0; color: #686863; }
+
+.muted-value {
+  color: var(--muted);
+}
 
 .enquiry-board {
   display: grid;
@@ -1068,8 +1072,16 @@
   grid-column: 1 / -1;
 }
 
-.inventory-availability .admin-select__control {
+.inventory-category .admin-select__control,
+.inventory-stocking-method .admin-select__control {
   min-height: 2.75rem;
+}
+
+.field-optional {
+  margin-left: 0.25rem;
+  color: var(--muted);
+  font-size: 0.6rem;
+  font-weight: 500;
 }
 
 .inventory-form-message {

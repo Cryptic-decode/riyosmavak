@@ -76,7 +76,7 @@ function getActivity(enquiries: AdminEnquiry[]) {
 function Overview({ enquiries, inventory, inventoryLoadError, onOpenInventory }: { enquiries: AdminEnquiry[]; inventory: InventoryItem[]; inventoryLoadError: boolean; onOpenInventory: () => void }) {
   const activity = getActivity(enquiries);
   const activityMaximum = Math.max(1, ...activity.map((day) => day.count));
-  const activeInventory = inventory.filter((item) => item.availability !== "archived");
+  const activeInventory = inventory.filter((item) => item.stocking_method !== "inactive");
   const inventoryAlerts = activeInventory.filter((item) => ["low_stock", "out_of_stock"].includes(getInventoryStatus(item)));
   const metrics = [
     {
@@ -150,13 +150,13 @@ function Overview({ enquiries, inventory, inventoryLoadError, onOpenInventory }:
           </div>
           <div className="attention-list">
             {inventoryLoadError ? <p className="attention-empty">Apply the inventory migration to begin tracking stock.</p> : activeInventory.length ? [...activeInventory]
-              .sort((a, b) => (a.quantity / Math.max(a.low_stock_threshold, 1)) - (b.quantity / Math.max(b.low_stock_threshold, 1)))
+              .sort((a, b) => (a.stock_quantity / Math.max(a.reorder_level, 1)) - (b.stock_quantity / Math.max(b.reorder_level, 1)))
               .slice(0, 4)
               .map((item) => (
                 <div className="attention-row" key={item.id}>
                   <span className={`status-dot inventory-dot--${getInventoryStatus(item)}`} />
-                  <strong>{item.name}</strong>
-                  <span>{item.quantity} {item.unit}</span>
+                  <strong>{item.product_name}</strong>
+                  <span>{item.stock_quantity} {item.unit}</span>
                 </div>
               )) : <p className="attention-empty">No inventory items yet.</p>}
           </div>
@@ -329,7 +329,7 @@ export function AdminPortal({ adminName, adminEmail, enquiries, inventory, enqui
             aria-pressed={activeView === "inventory"}
             onClick={() => selectView("inventory")}
           >
-            <span>Inventory</span><i>{inventory.filter((item) => item.availability !== "archived").length}</i>
+            <span>Inventory</span><i>{inventory.filter((item) => item.stocking_method !== "inactive").length}</i>
           </button>
           <button type="button" disabled><span>Orders</span><i>Soon</i></button>
           <button

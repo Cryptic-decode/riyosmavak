@@ -6,8 +6,9 @@ import Select from "react-select";
 import { saveInventoryItem } from "@/app/admin/actions";
 import {
   getInventoryStatus,
-  type InventoryAvailability,
+  inventoryCategories,
   type InventoryItem,
+  type InventoryStockingMethod,
   type InventoryStatus,
 } from "@/lib/inventory";
 
@@ -16,10 +17,15 @@ type SelectOption<T extends string> = {
   value: T;
 };
 
-const availabilityOptions: SelectOption<InventoryAvailability>[] = [
-  { label: "Track stock", value: "tracked" },
-  { label: "Available on request", value: "on_request" },
-  { label: "Archived", value: "archived" },
+const categoryOptions: SelectOption<string>[] = inventoryCategories.map((category) => ({
+  label: category,
+  value: category,
+}));
+
+const stockingMethodOptions: SelectOption<InventoryStockingMethod>[] = [
+  { label: "Stocked item", value: "stocked" },
+  { label: "Supplied on request", value: "order_only" },
+  { label: "Inactive", value: "inactive" },
 ];
 
 const statusOptions: SelectOption<"all" | InventoryStatus>[] = [
@@ -27,17 +33,23 @@ const statusOptions: SelectOption<"all" | InventoryStatus>[] = [
   { label: "In stock", value: "in_stock" },
   { label: "Low stock", value: "low_stock" },
   { label: "Out of stock", value: "out_of_stock" },
-  { label: "On request", value: "on_request" },
-  { label: "Archived", value: "archived" },
+  { label: "Supplied on request", value: "order_only" },
+  { label: "Inactive", value: "inactive" },
 ];
 
 const statusLabels: Record<InventoryStatus, string> = {
   in_stock: "In stock",
   low_stock: "Low stock",
   out_of_stock: "Out of stock",
-  on_request: "On request",
-  archived: "Archived",
+  order_only: "On request",
+  inactive: "Inactive",
 };
+
+const priceFormatter = new Intl.NumberFormat("en-NG", {
+  style: "currency",
+  currency: "NGN",
+  maximumFractionDigits: 0,
+});
 
 type InventoryManagerProps = {
   items: InventoryItem[];
@@ -49,7 +61,8 @@ export function InventoryManager({ items, hasLoadError }: InventoryManagerProps)
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<(typeof statusOptions)[number]>(statusOptions[0]);
-  const [availability, setAvailability] = useState<InventoryAvailability>("tracked");
+  const [category, setCategory] = useState<(typeof inventoryCategories)[number]>(inventoryCategories[0]);
+  const [stockingMethod, setStockingMethod] = useState<InventoryStockingMethod>("stocked");
   const [editingItem, setEditingItem] = useState<InventoryItem | null>(null);
   const [formKey, setFormKey] = useState(0);
   const [message, setMessage] = useState("");
@@ -57,13 +70,18 @@ export function InventoryManager({ items, hasLoadError }: InventoryManagerProps)
 
   const filteredItems = items.filter((item) => {
     const itemStatus = getInventoryStatus(item);
-    const matchesSearch = `${item.name} ${item.category}`.toLowerCase().includes(search.trim().toLowerCase());
+    const matchesSearch = `${item.product_name} ${item.brand_or_variant ?? ""} ${item.category}`.toLowerCase().includes(search.trim().toLowerCase());
     return matchesSearch && (status.value === "all" || status.value === itemStatus);
   });
 
   function openDialog(item: InventoryItem | null = null) {
     setEditingItem(item);
-    setAvailability(item?.availability ?? "tracked");
+    setCategory(
+      item && inventoryCategories.includes(item.category as (typeof inventoryCategories)[number])
+        ? item.category as (typeof inventoryCategories)[number]
+        : inventoryCategories[0],
+    );
+    setStockingMethod(item?.stocking_method ?? "stocked");
     setMessage("");
     setFormKey((key) => key + 1);
     dialogRef.current?.showModal();
@@ -138,10 +156,11 @@ export function InventoryManager({ items, hasLoadError }: InventoryManagerProps)
               <table>
                 <thead>
                   <tr>
-                    <th>Item</th>
+                    <th>Product</th>
                     <th>Category</th>
-                    <th>Available</th>
-                    <th>Threshold</th>
+                    <th>In stock</th>
+                    <th>Reorder at</th>
+                    <th>Unit price</th>
                     <th>Status</th>
                     <th><span className="sr-only">Actions</span></th>
                   </tr>
@@ -152,10 +171,11 @@ export function InventoryManager({ items, hasLoadError }: InventoryManagerProps)
 
                     return (
                       <tr key={item.id}>
-                        <td><strong>{item.name}</strong><small>{item.description || "No description"}</small></td>
+                        <td><strong>{item.product_name}</strong><small>{item.brand_or_variant || item.notes || "No variant specified"}</small></td>
                         <td>{item.category}</td>
-                        <td><strong>{item.quantity} {item.unit}</strong></td>
-                        <td>{item.low_stock_threshold} {item.unit}</td>
+                        <td><strong>{item.stock_quantity} {item.unit}</strong></td>
+                        <td>{item.reorder_level} {item.unit}</td>
+                        <td>{item.selling_price === null ? <span className="muted-value">Not set</span> : priceFormatter.format(item.selling_price)}</td>
                         <td><span className={`status-badge inventory-status--${itemStatus}`}>{statusLabels[itemStatus]}</span></td>
                         <td><button className="table-action" type="button" onClick={() => openDialog(item)}>Edit</button></td>
                       </tr>
@@ -189,28 +209,44 @@ export function InventoryManager({ items, hasLoadError }: InventoryManagerProps)
             <button type="button" className="dialog-close" aria-label="Close inventory form" onClick={closeDialog}>×</button>
           </div>
           <input type="hidden" name="id" value={editingItem?.id ?? ""} />
-          <input type="hidden" name="availability" value={availability} />
+          <input type="hidden" name="category" value={category} />
+          <input type="hidden" name="stocking_method" value={stockingMethod} />
           <div className="inventory-form-grid">
-            <label>Item name<input name="name" defaultValue={editingItem?.name ?? ""} required minLength={2} maxLength={100} /></label>
-            <label>Category<input name="category" defaultValue={editingItem?.category ?? ""} required minLength={2} maxLength={80} /></label>
-            <label>Unit<input name="unit" defaultValue={editingItem?.unit ?? ""} placeholder="bags, pieces, tonnes" required maxLength={30} /></label>
-            <label>Available quantity<input name="quantity" type="number" min="0" step="0.01" defaultValue={editingItem?.quantity ?? 0} required /></label>
-            <label>Low-stock threshold<input name="low_stock_threshold" type="number" min="0" step="0.01" defaultValue={editingItem?.low_stock_threshold ?? 0} required /></label>
-            <label className="inventory-availability">
-              Availability
+            <label>Product name<input name="product_name" defaultValue={editingItem?.product_name ?? ""} placeholder="Elephant Cement" required minLength={2} maxLength={100} /></label>
+            <label><span>Brand or variant <small className="field-optional">Optional</small></span><input name="brand_or_variant" defaultValue={editingItem?.brand_or_variant ?? ""} placeholder="Lafarge, 9-inch hollow" maxLength={100} /></label>
+            <label className="inventory-category">
+              Category
               <Select
-                inputId="inventory-availability"
-                instanceId={`inventory-availability-${formKey}`}
-                aria-label="Inventory availability"
-                options={availabilityOptions}
-                value={availabilityOptions.find((option) => option.value === availability)}
-                onChange={(option) => option && setAvailability(option.value)}
+                inputId="inventory-category"
+                instanceId={`inventory-category-${formKey}`}
+                aria-label="Product category"
+                options={categoryOptions}
+                value={categoryOptions.find((option) => option.value === category)}
+                onChange={(option) => option && setCategory(option.value as (typeof inventoryCategories)[number])}
                 classNamePrefix="admin-select"
                 isSearchable={false}
                 unstyled
               />
             </label>
-            <label className="inventory-description">Description<textarea name="description" rows={3} defaultValue={editingItem?.description ?? ""} maxLength={500} /></label>
+            <label>Unit<input name="unit" defaultValue={editingItem?.unit ?? ""} placeholder="bags, pieces, tonnes" required maxLength={30} /></label>
+            <label>Quantity in stock<input name="stock_quantity" type="number" min="0" step="0.01" defaultValue={editingItem?.stock_quantity ?? 0} required /></label>
+            <label>Reorder level<input name="reorder_level" type="number" min="0" step="0.01" defaultValue={editingItem?.reorder_level ?? 0} required /></label>
+            <label><span>Selling price per unit <small className="field-optional">Optional</small></span><input name="selling_price" type="number" min="0" step="0.01" defaultValue={editingItem?.selling_price ?? ""} placeholder="0.00" /></label>
+            <label className="inventory-stocking-method">
+              Stocking method
+              <Select
+                inputId="inventory-stocking-method"
+                instanceId={`inventory-stocking-method-${formKey}`}
+                aria-label="Stocking method"
+                options={stockingMethodOptions}
+                value={stockingMethodOptions.find((option) => option.value === stockingMethod)}
+                onChange={(option) => option && setStockingMethod(option.value)}
+                classNamePrefix="admin-select"
+                isSearchable={false}
+                unstyled
+              />
+            </label>
+            <label className="inventory-description"><span>Notes <small className="field-optional">Optional</small></span><textarea name="notes" rows={3} defaultValue={editingItem?.notes ?? ""} placeholder="Internal product or supply notes" maxLength={500} /></label>
           </div>
           <p className="inventory-form-message inventory-form-message--error" role="status" aria-live="polite">{message}</p>
           <div className="admin-dialog__actions">
