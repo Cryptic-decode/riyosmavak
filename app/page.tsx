@@ -83,7 +83,7 @@ export default async function Home() {
       <section className="trust-strip" aria-label="Business strengths">
         <p>Practical local support</p>
         <p>Flexible order quantities</p>
-        <p>Project-based enquiries</p>
+        <p>Project-based support</p>
         <p>Property and trade support</p>
       </section>
 
@@ -98,21 +98,18 @@ export default async function Home() {
         </div>
 
         <div className="materials-grid">
-          <article className="material-card material-card--large">
+          <article className="material-card">
             <div className="material-card__image">
               <Image
                 src="/images/cement-warehouse-lagos.webp"
                 alt="Lafarge Elephant cement bags stacked in a local warehouse"
                 fill
-                sizes="(max-width: 760px) 100vw, 58vw"
+                sizes="(max-width: 760px) 100vw, 50vw"
               />
             </div>
             <div className="material-card__content">
-              <div>
-                <h3>Cement supply</h3>
-                <p>Enquire about bag quantities, site delivery and repeat supply.</p>
-              </div>
-              <Link href="#enquiry">Make an enquiry</Link>
+              <h3>Cement supply</h3>
+              <p>Bag quantities, site delivery and repeat supply for active projects.</p>
             </div>
           </article>
 
@@ -122,15 +119,12 @@ export default async function Home() {
                 src="/images/concrete-block-yard-lagos.webp"
                 alt="Concrete blocks curing in a Nigerian block-making yard"
                 fill
-                sizes="(max-width: 760px) 100vw, 42vw"
+                sizes="(max-width: 760px) 100vw, 50vw"
               />
             </div>
             <div className="material-card__content">
-              <div>
-                <h3>Concrete blocks</h3>
-                <p>Discuss suitable block types and quantities for your project.</p>
-              </div>
-              <Link href="#enquiry">Make an enquiry</Link>
+              <h3>Concrete blocks</h3>
+              <p>Suitable block types and quantities for residential and commercial projects.</p>
             </div>
           </article>
         </div>
@@ -159,13 +153,6 @@ export default async function Home() {
                 <h3>{service.title}</h3>
                 <p>{service.description}</p>
               </div>
-              <Link
-                className="service-card__link"
-                href="#enquiry"
-                aria-label={`Enquire about ${service.title.toLowerCase()}`}
-              >
-                Enquire <span aria-hidden="true">↗</span>
-              </Link>
             </article>
           ))}
         </div>
@@ -252,7 +239,7 @@ export default async function Home() {
             <small>Company</small>
             <Link href="#materials">Materials</Link>
             <Link href="#services">Services</Link>
-            <Link href="#enquiry">Enquiries</Link>
+            <Link href="#enquiry">Contact</Link>
           </div>
         </div>
 

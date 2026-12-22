@@ -173,13 +173,17 @@ img {
   border: 1px solid rgba(20, 21, 19, 0.72);
   border-radius: 999px;
   padding: 0.75rem 1rem;
+  background: rgba(255, 255, 255, 0.38);
   color: var(--ink);
-  transition: border-color 180ms ease, background 180ms ease, transform 180ms ease;
+  box-shadow: 0 6px 20px rgba(20, 21, 19, 0.08);
+  transition: border-color 180ms ease, background 180ms ease, box-shadow 180ms ease,
+    transform 180ms ease;
 }
 
-.navigation-cta:hover {
+.navigation-cta:is(:hover, :focus-visible) {
   border-color: var(--ink);
-  background: rgba(255, 255, 255, 0.38);
+  background: var(--gold-light);
+  box-shadow: 0 9px 24px rgba(20, 21, 19, 0.14);
   transform: translateY(-2px);
 }
 
@@ -392,7 +396,7 @@ img {
 
 .materials-grid {
   display: grid;
-  grid-template-columns: 7fr 5fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.75rem;
   margin-top: 4.5rem;
 }
@@ -422,10 +426,6 @@ img {
 }
 
 .material-card__content {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1.5rem;
   padding: 1.75rem;
 }
 
@@ -441,14 +441,6 @@ img {
   margin: 0.7rem 0 0;
   color: var(--muted);
   line-height: 1.55;
-}
-
-.material-card__content a {
-  flex: 0 0 auto;
-  border-bottom: 1px solid var(--ink);
-  padding-bottom: 0.2rem;
-  font-size: 0.88rem;
-  font-weight: 650;
 }
 
 .services-section {
@@ -480,7 +472,7 @@ img {
 .service-card {
   display: grid;
   min-height: 0;
-  grid-template-columns: 2.75rem minmax(0, 1fr) auto;
+  grid-template-columns: 2.75rem minmax(0, 1fr);
   align-items: start;
   gap: 1.25rem;
   border-bottom: 1px solid rgba(255, 255, 255, 0.18);
@@ -520,32 +512,6 @@ img {
   margin: 1rem 0 0;
   color: rgba(255, 255, 255, 0.64);
   line-height: 1.6;
-}
-
-.service-card__link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.38);
-  padding: 0.2rem 0 0.3rem;
-  color: var(--white);
-  font-size: 0.88rem;
-  font-weight: 680;
-  transition: border-color 180ms ease, color 180ms ease;
-}
-
-.service-card__link span {
-  margin-left: 0.25rem;
-  transition: transform 180ms ease;
-}
-
-.service-card__link:hover {
-  border-color: var(--gold-light);
-  color: var(--gold-light);
-}
-
-.service-card__link:hover span {
-  transform: translate(0.15rem, -0.15rem);
 }
 
 .company-section {
@@ -1028,20 +994,10 @@ textarea:focus {
     min-height: 21rem;
   }
 
-  .material-card__content {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
   .service-card {
     grid-template-columns: 2.25rem minmax(0, 1fr);
     gap: 0.85rem;
     padding: 1.5rem 0;
-  }
-
-  .service-card__link {
-    grid-column: 2;
-    width: fit-content;
   }
 
   .field-row {
