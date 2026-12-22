@@ -8,10 +8,15 @@ import { AdminSettings } from "@/components/admin/admin-settings";
 import { EnquiryStatusSelect } from "@/components/admin/enquiry-status-select";
 import { InventoryManager } from "@/components/admin/inventory-manager";
 import { OrderBoard } from "@/components/admin/order-board";
+import { PerformanceOverview } from "@/components/admin/performance-overview";
 import { SignOutButton } from "@/components/admin/sign-out-button";
 import type { ActivityLog as ActivityLogEntry } from "@/lib/activity";
-import { enquiryStatuses, type AdminEnquiry, type EnquiryStatus } from "@/lib/enquiries";
-import { getInventoryStatus, type InventoryItem } from "@/lib/inventory";
+import {
+  enquiryStatuses,
+  enquiryStatusLabels,
+  type AdminEnquiry,
+} from "@/lib/enquiries";
+import type { InventoryItem } from "@/lib/inventory";
 import type { AdminOrderRequest } from "@/lib/order-requests";
 
 type PortalView = "overview" | "inventory" | "orders" | "enquiries" | "activity" | "settings";
@@ -27,13 +32,6 @@ type AdminPortalProps = {
   inventoryLoadError: boolean;
   orderLoadError: boolean;
   activityLoadError: boolean;
-};
-
-const statusLabels: Record<EnquiryStatus, string> = {
-  new: "New",
-  contacted: "Contacted",
-  quoted: "Quoted",
-  closed: "Closed",
 };
 
 const dateFormatter = new Intl.DateTimeFormat("en-NG", {
@@ -59,158 +57,6 @@ function getInitials(value: string) {
   const parts = name.split(/[\s._-]+/).filter(Boolean);
 
   return (parts.length > 1 ? `${parts[0][0]}${parts[1][0]}` : name.slice(0, 2)).toUpperCase();
-}
-
-function getActivity(enquiries: AdminEnquiry[]) {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-
-  return Array.from({ length: 7 }, (_, index) => {
-    const date = new Date(today);
-    date.setDate(today.getDate() - (6 - index));
-    const nextDate = new Date(date);
-    nextDate.setDate(date.getDate() + 1);
-    const count = enquiries.filter((enquiry) => {
-      const createdAt = new Date(enquiry.created_at);
-      return createdAt >= date && createdAt < nextDate;
-    }).length;
-
-    return {
-      label: new Intl.DateTimeFormat("en", { weekday: "short" }).format(date),
-      count,
-    };
-  });
-}
-
-function Overview({ enquiries, inventory, orders, inventoryLoadError, orderLoadError, onOpenInventory }: { enquiries: AdminEnquiry[]; inventory: InventoryItem[]; orders: AdminOrderRequest[]; inventoryLoadError: boolean; orderLoadError: boolean; onOpenInventory: () => void }) {
-  const activity = getActivity(enquiries);
-  const activityMaximum = Math.max(1, ...activity.map((day) => day.count));
-  const activeInventory = inventory.filter((item) => item.stocking_method !== "inactive");
-  const inventoryAlerts = activeInventory.filter((item) => ["low_stock", "out_of_stock"].includes(getInventoryStatus(item)));
-  const metrics = [
-    {
-      label: "New order requests",
-      value: orderLoadError ? "—" : orders.filter((order) => order.status === "new").length,
-      note: orderLoadError ? "Setup required" : "Awaiting first response",
-      highlighted: true,
-    },
-    {
-      label: "New enquiries",
-      value: enquiries.filter((enquiry) => enquiry.status === "new").length,
-      note: "Awaiting first response",
-    },
-    {
-      label: "Inventory items",
-      value: inventoryLoadError ? "—" : activeInventory.length,
-      note: inventoryLoadError ? "Setup required" : "Active catalogue items",
-    },
-    {
-      label: "Stock alerts",
-      value: inventoryLoadError ? "—" : inventoryAlerts.length,
-      note: inventoryLoadError ? "Inventory unavailable" : inventoryAlerts.length ? "Review recommended" : "All levels healthy",
-    },
-  ];
-
-  return (
-    <section className="portal-view" aria-labelledby="overview-heading">
-      <h2 className="sr-only" id="overview-heading">Business overview</h2>
-
-      <div className="metric-grid">
-        {metrics.map((metric) => (
-          <article className={`metric-card${metric.highlighted ? " metric-card--highlight" : ""}`} key={metric.label}>
-            <p>{metric.label}</p>
-            <strong>{metric.value}</strong>
-            <small>{metric.note}</small>
-          </article>
-        ))}
-      </div>
-
-      <div className="overview-grid">
-        <article className="admin-panel chart-panel">
-          <div className="panel-heading">
-            <div>
-              <p>Operations pulse</p>
-              <h2>Enquiry activity</h2>
-            </div>
-            <small>Last 7 days</small>
-          </div>
-          <div className="bar-chart" aria-label="Enquiries received during the last seven days">
-            {activity.map((day) => (
-              <div className="bar-item" key={day.label}>
-                <div className="bar-track">
-                  <i
-                    className="bar-fill"
-                    style={{ height: `${Math.max(3, (day.count / activityMaximum) * 100)}%` }}
-                    title={`${day.count} enquiries`}
-                  />
-                </div>
-                <span>{day.label}</span>
-              </div>
-            ))}
-          </div>
-        </article>
-
-        <article className="admin-panel attention-panel">
-          <div className="panel-heading">
-            <div>
-              <p>Stock attention</p>
-              <h2>Inventory status</h2>
-            </div>
-          </div>
-          <div className="attention-list">
-            {inventoryLoadError ? <p className="attention-empty">Apply the inventory migration to begin tracking stock.</p> : activeInventory.length ? [...activeInventory]
-              .sort((a, b) => (a.stock_quantity / Math.max(a.reorder_level, 1)) - (b.stock_quantity / Math.max(b.reorder_level, 1)))
-              .slice(0, 4)
-              .map((item) => (
-                <div className="attention-row" key={item.id}>
-                  <span className={`status-dot inventory-dot--${getInventoryStatus(item)}`} />
-                  <strong>{item.product_name}</strong>
-                  <span>{item.stock_quantity} {item.unit}</span>
-                </div>
-              )) : <p className="attention-empty">No inventory items yet.</p>}
-          </div>
-          <button className="panel-text-button" type="button" onClick={onOpenInventory}>Review inventory →</button>
-        </article>
-      </div>
-
-      <article className="admin-panel recent-panel">
-        <div className="panel-heading">
-          <div>
-            <p>Customer activity</p>
-            <h2>Recent enquiries</h2>
-          </div>
-        </div>
-        {enquiries.length ? (
-          <div className="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Reference</th>
-                  <th>Customer</th>
-                  <th>Request</th>
-                  <th>Date</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {enquiries.slice(0, 6).map((enquiry) => (
-                  <tr key={enquiry.id}>
-                    <td><strong>{getReference(enquiry.id)}</strong></td>
-                    <td><strong>{enquiry.name}</strong><small>{enquiry.phone}</small></td>
-                    <td>{enquiry.subject}</td>
-                    <td>{dateFormatter.format(new Date(enquiry.created_at))}</td>
-                    <td><span className={`status-badge status-badge--${enquiry.status}`}>{statusLabels[enquiry.status]}</span></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <div className="compact-empty-state">No recent customer enquiries.</div>
-        )}
-      </article>
-    </section>
-  );
 }
 
 function EnquiryBoard({ enquiries }: { enquiries: AdminEnquiry[] }) {
@@ -267,7 +113,7 @@ function EnquiryBoard({ enquiries }: { enquiries: AdminEnquiry[] }) {
             return (
               <section className="enquiry-column" key={status} aria-labelledby={`column-${status}`}>
                 <h3 id={`column-${status}`}>
-                  {statusLabels[status]} <span>{items.length}</span>
+                  {enquiryStatusLabels[status]} <span>{items.length}</span>
                 </h3>
                 <div className="enquiry-column__cards">
                   {items.length ? items.map((enquiry) => (
@@ -410,7 +256,15 @@ export function AdminPortal({ adminName, adminEmail, enquiries, inventory, order
             <p>Check the Supabase configuration and refresh this page.</p>
           </div>
         ) : activeView === "overview" ? (
-          <Overview enquiries={enquiries} inventory={inventory} orders={orders} inventoryLoadError={inventoryLoadError} orderLoadError={orderLoadError} onOpenInventory={() => selectView("inventory")} />
+          <PerformanceOverview
+            enquiries={enquiries}
+            inventory={inventory}
+            orders={orders}
+            inventoryLoadError={inventoryLoadError}
+            orderLoadError={orderLoadError}
+            onOpenInventory={() => selectView("inventory")}
+            onOpenOrders={() => selectView("orders")}
+          />
         ) : activeView === "inventory" ? (
           <InventoryManager items={inventory} hasLoadError={inventoryLoadError} />
         ) : activeView === "orders" ? (

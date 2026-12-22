@@ -10,6 +10,15 @@ export const orderRequestStatuses = [
 export type OrderRequestStatus = (typeof orderRequestStatuses)[number];
 export type FulfillmentMethod = "delivery" | "pickup";
 
+export const orderRequestStatusLabels: Record<OrderRequestStatus, string> = {
+  new: "New",
+  contacted: "Contacted",
+  quoted: "Quoted",
+  confirmed: "Confirmed",
+  fulfilled: "Fulfilled",
+  cancelled: "Cancelled",
+};
+
 export type OrderCatalogItem = {
   id: string | null;
   productName: string;

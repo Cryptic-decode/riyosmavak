@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { OrderStatusSelect } from "@/components/admin/order-status-select";
 import {
   getOrderReference,
+  orderRequestStatusLabels,
   type AdminOrderRequest,
   type OrderRequestStatus,
 } from "@/lib/order-requests";
@@ -12,15 +13,6 @@ import {
 type OrderBoardProps = {
   orders: AdminOrderRequest[];
   hasLoadError: boolean;
-};
-
-const statusLabels: Record<OrderRequestStatus, string> = {
-  new: "New",
-  contacted: "Contacted",
-  quoted: "Quoted",
-  confirmed: "Confirmed",
-  fulfilled: "Fulfilled",
-  cancelled: "Cancelled",
 };
 
 const dateFormatter = new Intl.DateTimeFormat("en-NG", {
@@ -81,14 +73,14 @@ export function OrderBoard({ orders, hasLoadError }: OrderBoardProps) {
 
       <div className="order-filters" aria-label="Filter order requests">
         <button className={status === "all" ? "active" : ""} type="button" onClick={() => setStatus("all")}>All</button>
-        {(Object.keys(statusLabels) as OrderRequestStatus[]).map((value) => (
+        {(Object.keys(orderRequestStatusLabels) as OrderRequestStatus[]).map((value) => (
           <button
             className={status === value ? "active" : ""}
             type="button"
             key={value}
             onClick={() => setStatus(value)}
           >
-            {statusLabels[value]}
+            {orderRequestStatusLabels[value]}
           </button>
         ))}
       </div>
@@ -116,7 +108,7 @@ export function OrderBoard({ orders, hasLoadError }: OrderBoardProps) {
                     <h3>{order.customer_name}</h3>
                   </div>
                   <span className={`status-badge status-badge--${order.status}`}>
-                    {statusLabels[order.status]}
+                    {orderRequestStatusLabels[order.status]}
                   </span>
                 </div>
 

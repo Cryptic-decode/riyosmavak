@@ -3,6 +3,13 @@ import { enquiryTypes } from "@/data/site";
 export const enquiryStatuses = ["new", "contacted", "quoted", "closed"] as const;
 export type EnquiryStatus = (typeof enquiryStatuses)[number];
 
+export const enquiryStatusLabels: Record<EnquiryStatus, string> = {
+  new: "New",
+  contacted: "Contacted",
+  quoted: "Quoted",
+  closed: "Closed",
+};
+
 export type AdminEnquiry = {
   id: string;
   name: string;
