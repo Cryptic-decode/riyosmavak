@@ -18,6 +18,11 @@ export type InventoryActionResult = {
   message: string;
 };
 
+export type AdminProfileState = {
+  success: boolean;
+  message: string;
+};
+
 function readFormValue(formData: FormData, key: string) {
   return String(formData.get(key) ?? "").trim();
 }
@@ -47,6 +52,38 @@ export async function loginAdmin(_state: LoginState, formData: FormData): Promis
   }
 
   redirect("/admin");
+}
+
+export async function updateAdminProfile(
+  _state: AdminProfileState,
+  formData: FormData,
+): Promise<AdminProfileState> {
+  const admin = await requireAdmin();
+  const displayName = readFormValue(formData, "display_name");
+
+  if (displayName.length < 2 || displayName.length > 80) {
+    return { success: false, message: "Enter a name between 2 and 80 characters." };
+  }
+
+  const supabase = createAdminClient();
+
+  if (!supabase) {
+    return { success: false, message: "The database is not configured." };
+  }
+
+  const { error } = await supabase.auth.admin.updateUserById(admin.id, {
+    user_metadata: {
+      ...admin.user_metadata,
+      display_name: displayName,
+    },
+  });
+
+  if (error) {
+    return { success: false, message: "Your display name could not be updated." };
+  }
+
+  revalidatePath("/admin");
+  return { success: true, message: "Display name updated." };
 }
 
 export async function updateEnquiryStatus(id: string, status: EnquiryStatus) {

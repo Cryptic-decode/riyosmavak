@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { BrandLogo } from "@/components/brand-logo";
 import { ActivityLog } from "@/components/admin/activity-log";
+import { AdminSettings } from "@/components/admin/admin-settings";
 import { EnquiryStatusSelect } from "@/components/admin/enquiry-status-select";
 import { InventoryManager } from "@/components/admin/inventory-manager";
 import { OrderBoard } from "@/components/admin/order-board";
@@ -13,7 +14,7 @@ import { enquiryStatuses, type AdminEnquiry, type EnquiryStatus } from "@/lib/en
 import { getInventoryStatus, type InventoryItem } from "@/lib/inventory";
 import type { AdminOrderRequest } from "@/lib/order-requests";
 
-type PortalView = "overview" | "inventory" | "orders" | "enquiries" | "activity";
+type PortalView = "overview" | "inventory" | "orders" | "enquiries" | "activity" | "settings";
 
 type AdminPortalProps = {
   adminName: string;
@@ -306,6 +307,7 @@ export function AdminPortal({ adminName, adminEmail, enquiries, inventory, order
     orders: "Customer order requests",
     enquiries: "Customer enquiries",
     activity: "Activity logs",
+    settings: "Settings",
   };
 
   function selectView(view: PortalView) {
@@ -366,6 +368,14 @@ export function AdminPortal({ adminName, adminEmail, enquiries, inventory, order
           >
             <span>Activity logs</span>
           </button>
+          <button
+            className={activeView === "settings" ? "active" : ""}
+            type="button"
+            aria-pressed={activeView === "settings"}
+            onClick={() => selectView("settings")}
+          >
+            <span>Settings</span>
+          </button>
         </nav>
         <div className="admin-sidebar__footer">
           <Link href="/" target="_blank" rel="noreferrer">Open customer website ↗</Link>
@@ -407,8 +417,10 @@ export function AdminPortal({ adminName, adminEmail, enquiries, inventory, order
           <OrderBoard orders={orders} hasLoadError={orderLoadError} />
         ) : activeView === "enquiries" ? (
           <EnquiryBoard enquiries={enquiries} />
-        ) : (
+        ) : activeView === "activity" ? (
           <ActivityLog activities={activities} hasLoadError={activityLoadError} />
+        ) : (
+          <AdminSettings adminName={adminName} adminEmail={adminEmail} />
         )}
       </div>
     </main>

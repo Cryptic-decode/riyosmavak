@@ -351,15 +351,6 @@ img {
     linear-gradient(0deg, rgba(20, 21, 19, 0.64), transparent 45%);
 }
 
-.hero figcaption {
-  position: absolute;
-  right: 1.5rem;
-  bottom: 1.25rem;
-  color: rgba(255, 255, 255, 0.64);
-  font-size: 0.68rem;
-  letter-spacing: 0.04em;
-}
-
 .trust-strip {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -810,14 +801,6 @@ textarea:focus {
 
 .form-status--error {
   color: #9a352f;
-}
-
-.form-whatsapp-link {
-  width: fit-content;
-  border-bottom: 1px solid rgba(32, 33, 31, 0.42);
-  padding-bottom: 0.18rem;
-  font-size: 0.86rem;
-  font-weight: 680;
 }
 
 .form-honeypot {

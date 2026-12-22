@@ -108,10 +108,6 @@ export function OrderBoard({ orders, hasLoadError }: OrderBoardProps) {
         <div className="order-board">
           {filteredOrders.map((order) => {
             const reference = getOrderReference(order.id);
-            const whatsappMessage = encodeURIComponent(
-              `Hello ${order.customer_name}, we are following up on your Riyos Mavak order request ${reference}.`,
-            );
-
             return (
               <article className="order-card admin-panel" key={order.id}>
                 <div className="order-card__heading">
@@ -143,7 +139,6 @@ export function OrderBoard({ orders, hasLoadError }: OrderBoardProps) {
 
                 <div className="order-card__contact">
                   <a href={`tel:${order.phone}`}>Call customer</a>
-                  <a href={`https://wa.me/${order.phone.replace(/\D/g, "").replace(/^0/, "234")}?text=${whatsappMessage}`} target="_blank" rel="noreferrer">WhatsApp</a>
                   {order.email ? <a href={`mailto:${order.email}`}>Email</a> : null}
                 </div>
 

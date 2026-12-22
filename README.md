@@ -27,7 +27,8 @@ Use the key beginning with `sb_secret_`. The legacy `service_role` key is also s
 
 The publishable key is used only for Supabase Authentication sessions. Access to `/admin` also requires the signed-in email address to be listed in `ADMIN_EMAILS`.
 
-Without Supabase credentials, the form offers WhatsApp as a fallback and does not discard the customer's message.
+Without Supabase credentials, online enquiries and order requests cannot be stored. Customers can
+still contact the business using the published phone numbers or email address.
 
 ## Verification
 

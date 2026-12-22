@@ -2,11 +2,10 @@ export const siteConfig = {
   name: "Riyos Mavak Limited",
   shortName: "Riyos Mavak",
   description:
-    "Riyos Mavak Limited supplies cement, concrete blocks and essential building materials in Lagos, Nigeria.",
+    "Riyos Mavak Limited supplies building materials and handles property and trade enquiries in Lagos, Nigeria.",
   email: "riyosmavak@gmail.com",
   phones: ["+234 803 307 7131", "+234 812 223 2272"],
   phoneLinks: ["+2348033077131", "+2348122232272"],
-  whatsapp: "2348122232272",
   address: {
     street: "23 Unity Estate, Unity Street",
     area: "Awoyaya, Ibeju-Lekki",

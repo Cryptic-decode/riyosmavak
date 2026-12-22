@@ -2,7 +2,6 @@
 
 import { FormEvent, useMemo, useState } from "react";
 import Select from "react-select";
-import { siteConfig } from "@/data/site";
 import type { FulfillmentMethod, OrderCatalogItem } from "@/lib/order-requests";
 
 type CatalogOption = OrderCatalogItem & {
@@ -49,7 +48,6 @@ export function OrderRequestForm({ catalog }: OrderRequestFormProps) {
   const [status, setStatus] = useState("");
   const [statusType, setStatusType] = useState<"success" | "error" | "">("");
   const [reference, setReference] = useState("");
-  const [whatsappUrl, setWhatsappUrl] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [minimumDate] = useState(() => new Intl.DateTimeFormat("en-CA", {
     timeZone: "Africa/Lagos",
@@ -92,7 +90,6 @@ export function OrderRequestForm({ catalog }: OrderRequestFormProps) {
     setStatus("");
     setStatusType("");
     setReference("");
-    setWhatsappUrl("");
     setIsSubmitting(true);
 
     try {
@@ -117,27 +114,18 @@ export function OrderRequestForm({ catalog }: OrderRequestFormProps) {
         throw new Error(result.message || "We could not submit your order request.");
       }
 
-      const whatsappMessage = [
-        "Hello Riyos Mavak, I just submitted an order request.",
-        `Reference: ${result.reference}`,
-        `Name: ${name}`,
-        `Phone: ${phone}`,
-      ].join("\n");
-
       form.reset();
       setLines([createOrderLine("initial")]);
       setFulfillment(null);
       setReference(result.reference);
-      setWhatsappUrl(`https://wa.me/${siteConfig.whatsapp}?text=${encodeURIComponent(whatsappMessage)}`);
       setStatus("Your order request has been received. Our team will confirm availability, pricing and the next step.");
       setStatusType("success");
     } catch (error) {
       setStatus(
         error instanceof Error
-          ? `${error.message} You can still reach us directly on WhatsApp.`
-          : "We could not submit your request. You can still reach us directly on WhatsApp.",
+          ? `${error.message} Please try again or contact us by phone or email.`
+          : "We could not submit your request. Please try again or contact us by phone or email.",
       );
-      setWhatsappUrl(`https://wa.me/${siteConfig.whatsapp}`);
       setStatusType("error");
     } finally {
       setIsSubmitting(false);
@@ -305,11 +293,6 @@ export function OrderRequestForm({ catalog }: OrderRequestFormProps) {
       >
         {status}
       </p>
-      {whatsappUrl ? (
-        <a className="form-whatsapp-link" href={whatsappUrl} target="_blank" rel="noreferrer">
-          Continue on WhatsApp <span aria-hidden="true">↗</span>
-        </a>
-      ) : null}
     </form>
   );
 }

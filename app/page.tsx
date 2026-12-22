@@ -55,36 +55,33 @@ export default async function Home() {
             <Link className="button button--gold" href="#materials">
               Explore materials
             </Link>
-            <a
+            <Link
               className="button button--ghost"
-              href={`https://wa.me/${siteConfig.whatsapp}`}
-              target="_blank"
-              rel="noreferrer"
+              href="#enquiry"
             >
               Talk to our team
-            </a>
+            </Link>
           </div>
         </div>
 
         <figure className="hero__media">
           <Image
             src="/images/materials-yard-lagos.webp"
-            alt="A representative building materials yard in a Lagos setting"
+            alt="A building materials yard in a Lagos setting"
             fill
             priority
             sizes="(max-width: 900px) 100vw, 46vw"
             className="hero__image"
           />
           <div className="hero__overlay" />
-          <figcaption>Representative materials-yard imagery</figcaption>
         </figure>
       </section>
 
       <section className="trust-strip" aria-label="Business strengths">
-        <p>Practical local support</p>
-        <p>Flexible order quantities</p>
-        <p>Project-based support</p>
-        <p>Property and trade support</p>
+        <p>Lagos-based support</p>
+        <p>Cement and concrete blocks</p>
+        <p>Delivery or pickup requests</p>
+        <p>Direct order follow-up</p>
       </section>
 
       <section className="materials-section section" id="materials">
@@ -166,11 +163,11 @@ export default async function Home() {
 
       <section className="company-section section" id="company">
         <div className="company-section__intro">
-          <p className="eyebrow eyebrow--dark">How we work</p>
-          <h2>A straightforward path from enquiry to supply.</h2>
+          <p className="eyebrow eyebrow--dark">About Riyos Mavak</p>
+          <h2>Local support for building, property and trade.</h2>
           <p>
-            We keep the first step simple, then confirm the details directly before any order
-            moves forward.
+            Based in Awoyaya, Lagos, Riyos Mavak Limited supplies building materials, produces
+            concrete blocks and handles property, import and export enquiries.
           </p>
         </div>
 
@@ -178,22 +175,22 @@ export default async function Home() {
           <article>
             <span>01</span>
             <div>
-              <h3>Tell us what you need</h3>
-              <p>Share the material, quantity, project location and preferred timing.</p>
+              <h3>Start with your requirement</h3>
+              <p>Request materials online or send an enquiry about another service.</p>
             </div>
           </article>
           <article>
             <span>02</span>
             <div>
-              <h3>We confirm the details</h3>
-              <p>Our team checks availability, current pricing and delivery requirements.</p>
+              <h3>Speak directly with our team</h3>
+              <p>We confirm the relevant details, including availability, pricing and logistics.</p>
             </div>
           </article>
           <article>
             <span>03</span>
             <div>
-              <h3>Agree the next step</h3>
-              <p>You receive clear information before committing to an order or delivery.</p>
+              <h3>Choose how to proceed</h3>
+              <p>Once the details are clear, we agree the next practical step with you.</p>
             </div>
           </article>
         </div>
@@ -202,10 +199,10 @@ export default async function Home() {
       <section className="enquiry-section section" id="enquiry">
         <div className="enquiry-section__copy">
           <p className="eyebrow eyebrow--dark">Request a quote</p>
-          <h2>Let’s prepare for your next delivery.</h2>
+          <h2>Tell us what you need.</h2>
           <p>
-            Send the basics now. A member of the Riyos Mavak team will confirm price,
-            availability and logistics with you.
+            Ask about materials, property or trade. A member of the Riyos Mavak team will
+            review your enquiry and contact you directly.
           </p>
           <div className="contact-list">
             {siteConfig.phones.map((phone, index) => (
@@ -224,7 +221,7 @@ export default async function Home() {
           <Link href="#top" aria-label="Back to the top">
             <BrandLogo inverse />
           </Link>
-          <p>Materials, property and trade support for people building with purpose.</p>
+          <p>Building materials, block production, property and trade support in Lagos.</p>
         </div>
 
         <div className="footer-grid">

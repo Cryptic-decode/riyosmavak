@@ -2,7 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import Select from "react-select";
-import { enquiryTypes, siteConfig } from "@/data/site";
+import { enquiryTypes } from "@/data/site";
 
 type EnquiryOption = {
   label: string;
@@ -17,7 +17,6 @@ const enquiryOptions: EnquiryOption[] = enquiryTypes.map((type) => ({
 export function EnquiryForm() {
   const [status, setStatus] = useState("");
   const [statusType, setStatusType] = useState<"success" | "error" | "">("");
-  const [whatsappUrl, setWhatsappUrl] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [selectedSubject, setSelectedSubject] = useState<EnquiryOption | null>(null);
 
@@ -33,19 +32,8 @@ export function EnquiryForm() {
     const message = String(data.get("message") ?? "").trim();
     const company = String(data.get("company") ?? "").trim();
 
-    const whatsappMessage = [
-      "Hello Riyos Mavak, I would like to make an enquiry.",
-      `Name: ${name}`,
-      `Phone: ${phone}`,
-      ...(email ? [`Email: ${email}`] : []),
-      `Enquiry: ${subject}`,
-      `Details: ${message}`,
-    ].join("\n");
-    const nextWhatsappUrl = `https://wa.me/${siteConfig.whatsapp}?text=${encodeURIComponent(whatsappMessage)}`;
-
     setStatus("");
     setStatusType("");
-    setWhatsappUrl(nextWhatsappUrl);
     setIsSubmitting(true);
 
     try {
@@ -68,8 +56,8 @@ export function EnquiryForm() {
     } catch (error) {
       setStatus(
         error instanceof Error
-          ? `${error.message} You can still reach us on WhatsApp.`
-          : "We could not submit your enquiry. You can still reach us on WhatsApp.",
+          ? `${error.message} Please try again or contact us by phone or email.`
+          : "We could not submit your enquiry. Please try again or contact us by phone or email.",
       );
       setStatusType("error");
     } finally {
@@ -145,11 +133,6 @@ export function EnquiryForm() {
       <button className="button button--dark" type="submit" disabled={isSubmitting}>
         {isSubmitting ? "Sending enquiry…" : "Send enquiry"}
       </button>
-      {whatsappUrl ? (
-        <a className="form-whatsapp-link" href={whatsappUrl} target="_blank" rel="noreferrer">
-          Continue on WhatsApp <span aria-hidden="true">↗</span>
-        </a>
-      ) : null}
       <p className="form-note">Our team will follow up after receiving your enquiry.</p>
       <p
         className={`form-status${statusType ? ` form-status--${statusType}` : ""}`}
