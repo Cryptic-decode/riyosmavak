@@ -3,6 +3,7 @@
 import { FormEvent, useMemo, useState } from "react";
 import Select from "react-select";
 import type { FulfillmentMethod, OrderCatalogItem } from "@/lib/order-requests";
+import { readApiMessage } from "@/lib/public-api";
 
 type CatalogOption = OrderCatalogItem & {
   label: string;
@@ -108,7 +109,7 @@ export function OrderRequestForm({ catalog }: OrderRequestFormProps) {
           items,
         }),
       });
-      const result = (await response.json()) as { message?: string; reference?: string };
+      const result = await readApiMessage(response);
 
       if (!response.ok || !result.reference) {
         throw new Error(result.message || "We could not submit your order request.");

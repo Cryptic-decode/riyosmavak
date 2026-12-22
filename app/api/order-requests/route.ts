@@ -1,29 +1,25 @@
 import { recordActivity } from "@/lib/activity";
 import { getOrderReference, validateOrderRequest } from "@/lib/order-requests";
+import { publicApiResponse, readPublicJson } from "@/lib/public-api";
 import { createAdminClient } from "@/lib/supabase/server";
 
 export async function POST(request: Request) {
-  let input: unknown;
+  const payload = await readPublicJson(request);
 
-  try {
-    input = await request.json();
-  } catch {
-    return Response.json({ message: "Invalid order request data." }, { status: 400 });
+  if (!payload.success) {
+    return publicApiResponse({ message: payload.message }, payload.status);
   }
 
-  const result = validateOrderRequest(input);
+  const result = validateOrderRequest(payload.data);
 
   if (!result.success) {
-    return Response.json({ message: result.message }, { status: 400 });
+    return publicApiResponse({ message: result.message }, 400);
   }
 
   const supabase = createAdminClient();
 
   if (!supabase) {
-    return Response.json(
-      { message: "Online order requests are temporarily unavailable." },
-      { status: 503 },
-    );
+    return publicApiResponse({ message: "Online order requests are temporarily unavailable." }, 503);
   }
 
   const inventoryIds = result.data.items
@@ -43,10 +39,7 @@ export async function POST(request: Request) {
       .neq("stocking_method", "inactive");
 
     if (error || !inventory || inventory.length !== new Set(inventoryIds).size) {
-      return Response.json(
-        { message: "One of the selected materials is no longer available." },
-        { status: 400 },
-      );
+      return publicApiResponse({ message: "One of the selected materials is no longer available." }, 400);
     }
 
     inventory.forEach((item) => inventoryById.set(item.id, item));
@@ -80,10 +73,7 @@ export async function POST(request: Request) {
 
   if (error || typeof orderId !== "string") {
     console.error("Unable to save order request:", error?.code);
-    return Response.json(
-      { message: "We could not save your order request right now." },
-      { status: 500 },
-    );
+    return publicApiResponse({ message: "We could not save your order request right now." }, 500);
   }
 
   const reference = getOrderReference(orderId);
@@ -98,8 +88,5 @@ export async function POST(request: Request) {
     metadata: { itemCount: items.length },
   });
 
-  return Response.json(
-    { success: true, reference },
-    { status: 201 },
-  );
+  return publicApiResponse({ success: true, reference }, 201);
 }

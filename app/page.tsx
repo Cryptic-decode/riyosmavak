@@ -198,19 +198,27 @@ export default async function Home() {
 
       <section className="enquiry-section section" id="enquiry">
         <div className="enquiry-section__copy">
-          <p className="eyebrow eyebrow--dark">Request a quote</p>
+          <p className="eyebrow eyebrow--dark">Enquiries and quotes</p>
           <h2>Tell us what you need.</h2>
           <p>
             Ask about materials, property or trade. A member of the Riyos Mavak team will
             review your enquiry and contact you directly.
           </p>
           <div className="contact-list">
-            {siteConfig.phones.map((phone, index) => (
-              <a key={phone} href={`tel:${siteConfig.phoneLinks[index]}`}>
-                {phone}
-              </a>
-            ))}
-            <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>
+            <div>
+              <small>Call</small>
+              <span>
+                {siteConfig.phones.map((phone, index) => (
+                  <a key={phone} href={`tel:${siteConfig.phoneLinks[index]}`}>
+                    {phone}
+                  </a>
+                ))}
+              </span>
+            </div>
+            <div>
+              <small>Email</small>
+              <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>
+            </div>
           </div>
         </div>
         <EnquiryForm />

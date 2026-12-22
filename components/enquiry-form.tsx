@@ -3,6 +3,7 @@
 import { FormEvent, useState } from "react";
 import Select from "react-select";
 import { enquiryTypes } from "@/data/site";
+import { readApiMessage } from "@/lib/public-api";
 
 type EnquiryOption = {
   label: string;
@@ -43,7 +44,7 @@ export function EnquiryForm() {
         body: JSON.stringify({ name, phone, email, subject, message, company }),
       });
 
-      const result = (await response.json()) as { message?: string };
+      const result = await readApiMessage(response);
 
       if (!response.ok) {
         throw new Error(result.message || "We could not submit your enquiry.");
@@ -66,7 +67,12 @@ export function EnquiryForm() {
   }
 
   return (
-    <form className="enquiry-form" onSubmit={handleSubmit}>
+    <form className="enquiry-form" onSubmit={handleSubmit} aria-labelledby="enquiry-form-title">
+      <div className="enquiry-form__header">
+        <h3 id="enquiry-form-title">Send an enquiry</h3>
+        <p>Share the key details so our team can respond with the right information.</p>
+      </div>
+
       <div className="field-row">
         <label>
           Full name
@@ -130,10 +136,12 @@ export function EnquiryForm() {
         <input name="company" type="text" tabIndex={-1} autoComplete="off" />
       </label>
 
-      <button className="button button--dark" type="submit" disabled={isSubmitting}>
-        {isSubmitting ? "Sending enquiry…" : "Send enquiry"}
-      </button>
-      <p className="form-note">Our team will follow up after receiving your enquiry.</p>
+      <div className="enquiry-form__actions">
+        <button className="button button--dark" type="submit" disabled={isSubmitting}>
+          {isSubmitting ? "Sending enquiry…" : "Send enquiry"}
+        </button>
+        <p className="form-note">Our team will follow up using the contact details provided.</p>
+      </div>
       <p
         className={`form-status${statusType ? ` form-status--${statusType}` : ""}`}
         role="status"
