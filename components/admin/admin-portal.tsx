@@ -3,15 +3,17 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { BrandLogo } from "@/components/brand-logo";
+import { ActivityLog } from "@/components/admin/activity-log";
 import { EnquiryStatusSelect } from "@/components/admin/enquiry-status-select";
 import { InventoryManager } from "@/components/admin/inventory-manager";
 import { OrderBoard } from "@/components/admin/order-board";
 import { SignOutButton } from "@/components/admin/sign-out-button";
+import type { ActivityLog as ActivityLogEntry } from "@/lib/activity";
 import { enquiryStatuses, type AdminEnquiry, type EnquiryStatus } from "@/lib/enquiries";
 import { getInventoryStatus, type InventoryItem } from "@/lib/inventory";
 import type { AdminOrderRequest } from "@/lib/order-requests";
 
-type PortalView = "overview" | "inventory" | "orders" | "enquiries";
+type PortalView = "overview" | "inventory" | "orders" | "enquiries" | "activity";
 
 type AdminPortalProps = {
   adminName: string;
@@ -19,9 +21,11 @@ type AdminPortalProps = {
   enquiries: AdminEnquiry[];
   inventory: InventoryItem[];
   orders: AdminOrderRequest[];
+  activities: ActivityLogEntry[];
   enquiryLoadError: boolean;
   inventoryLoadError: boolean;
   orderLoadError: boolean;
+  activityLoadError: boolean;
 };
 
 const statusLabels: Record<EnquiryStatus, string> = {
@@ -290,7 +294,7 @@ function EnquiryBoard({ enquiries }: { enquiries: AdminEnquiry[] }) {
   );
 }
 
-export function AdminPortal({ adminName, adminEmail, enquiries, inventory, orders, enquiryLoadError, inventoryLoadError, orderLoadError }: AdminPortalProps) {
+export function AdminPortal({ adminName, adminEmail, enquiries, inventory, orders, activities, enquiryLoadError, inventoryLoadError, orderLoadError, activityLoadError }: AdminPortalProps) {
   const [activeView, setActiveView] = useState<PortalView>("overview");
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const newEnquiries = enquiries.filter((enquiry) => enquiry.status === "new").length;
@@ -301,6 +305,7 @@ export function AdminPortal({ adminName, adminEmail, enquiries, inventory, order
     inventory: "Inventory management",
     orders: "Customer order requests",
     enquiries: "Customer enquiries",
+    activity: "Activity logs",
   };
 
   function selectView(view: PortalView) {
@@ -353,7 +358,14 @@ export function AdminPortal({ adminName, adminEmail, enquiries, inventory, order
           >
             <span>Enquiries</span><i>{newEnquiries}</i>
           </button>
-          <button type="button" disabled><span>Activity logs</span><i>Soon</i></button>
+          <button
+            className={activeView === "activity" ? "active" : ""}
+            type="button"
+            aria-pressed={activeView === "activity"}
+            onClick={() => selectView("activity")}
+          >
+            <span>Activity logs</span>
+          </button>
         </nav>
         <div className="admin-sidebar__footer">
           <Link href="/" target="_blank" rel="noreferrer">Open customer website ↗</Link>
@@ -393,8 +405,10 @@ export function AdminPortal({ adminName, adminEmail, enquiries, inventory, order
           <InventoryManager items={inventory} hasLoadError={inventoryLoadError} />
         ) : activeView === "orders" ? (
           <OrderBoard orders={orders} hasLoadError={orderLoadError} />
-        ) : (
+        ) : activeView === "enquiries" ? (
           <EnquiryBoard enquiries={enquiries} />
+        ) : (
+          <ActivityLog activities={activities} hasLoadError={activityLoadError} />
         )}
       </div>
     </main>

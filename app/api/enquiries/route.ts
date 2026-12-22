@@ -1,3 +1,4 @@
+import { recordActivity } from "@/lib/activity";
 import { validateEnquiry } from "@/lib/enquiries";
 import { createAdminClient } from "@/lib/supabase/server";
 
@@ -25,10 +26,14 @@ export async function POST(request: Request) {
     );
   }
 
-  const { error } = await supabase.from("enquiries").insert({
-    ...result.data,
-    source: "website",
-  });
+  const { data: enquiry, error } = await supabase
+    .from("enquiries")
+    .insert({
+      ...result.data,
+      source: "website",
+    })
+    .select("id")
+    .single();
 
   if (error) {
     console.error("Unable to save enquiry:", error.code);
@@ -37,6 +42,15 @@ export async function POST(request: Request) {
       { status: 500 },
     );
   }
+
+  await recordActivity(supabase, {
+    actorType: "customer",
+    actorName: result.data.name,
+    action: "enquiry.created",
+    entityType: "enquiry",
+    entityId: enquiry.id,
+    summary: `New ${result.data.subject.toLowerCase()} enquiry received.`,
+  });
 
   return Response.json({ success: true }, { status: 201 });
 }

@@ -294,7 +294,7 @@ export function OrderRequestForm({ catalog }: OrderRequestFormProps) {
         <button className="button button--dark" type="submit" disabled={isSubmitting}>
           {isSubmitting ? "Submitting request…" : "Submit order request"}
         </button>
-        <p>This is a request only. No payment is collected and no order is confirmed online.</p>
+        <p>Submitting this request does not confirm the order. Our team will follow up with pricing and payment details.</p>
       </div>
 
       {reference ? <p className="order-reference">Reference: <strong>{reference}</strong></p> : null}

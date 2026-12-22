@@ -132,7 +132,7 @@ export default async function Home() {
           <Link className="button button--dark" href="/order-request">
             Request materials
           </Link>
-          <p>No online payment. We will confirm price and availability directly with you.</p>
+          <p>We will confirm price, availability and payment details directly with you.</p>
         </div>
       </section>
 

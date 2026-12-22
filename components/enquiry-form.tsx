@@ -150,7 +150,7 @@ export function EnquiryForm() {
           Continue on WhatsApp <span aria-hidden="true">↗</span>
         </a>
       ) : null}
-      <p className="form-note">No payment is required to make an enquiry.</p>
+      <p className="form-note">Our team will follow up after receiving your enquiry.</p>
       <p
         className={`form-status${statusType ? ` form-status--${statusType}` : ""}`}
         role="status"

@@ -36,7 +36,7 @@ export default function OrderRequestPage() {
           <h1>Tell us what your project needs.</h1>
           <p>
             Send your material requirements and delivery details. Our team will confirm
-            availability, pricing and payment directly with you.
+            availability, pricing and the next steps with you.
           </p>
         </div>
       </div>
@@ -44,7 +44,7 @@ export default function OrderRequestPage() {
       <section className="order-page__content" aria-labelledby="order-form-heading">
         <div className="order-page__guidance">
           <p className="eyebrow eyebrow--dark">Before you submit</p>
-          <h2 id="order-form-heading">Request materials without paying online.</h2>
+          <h2 id="order-form-heading">Send your material request.</h2>
           <p>
             Submitting this form does not reserve stock or confirm a delivery. We will contact
             you through your preferred details to agree the final price and next step.

@@ -662,6 +662,91 @@
   background: var(--white);
 }
 
+/* Activity */
+.activity-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 1rem;
+}
+
+.activity-filters button {
+  min-height: 2.2rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0 0.8rem;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 0.66rem;
+  font-weight: 650;
+}
+
+.activity-filters button:hover,
+.activity-filters button.active {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--white);
+}
+
+.activity-list {
+  padding: 0 1.4rem;
+}
+
+.activity-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.9rem;
+  border-bottom: 1px solid var(--line);
+  padding: 1.15rem 0;
+}
+
+.activity-row:last-child {
+  border-bottom: 0;
+}
+
+.activity-row__marker {
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 50%;
+  background: #4e78a6;
+}
+
+.activity-row__marker--enquiry { background: #7563a7; }
+.activity-row__marker--inventory { background: #4f8056; }
+
+.activity-row__content > div {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.activity-row__content strong {
+  font-size: 0.76rem;
+}
+
+.activity-row__content span {
+  border-radius: 999px;
+  padding: 0.3rem 0.5rem;
+  background: #efede7;
+  color: var(--muted);
+  font-size: 0.56rem;
+  font-weight: 650;
+}
+
+.activity-row__content p,
+.activity-row time {
+  margin: 0.3rem 0 0;
+  color: var(--muted);
+  font-size: 0.65rem;
+}
+
+.activity-row time {
+  margin: 0;
+  white-space: nowrap;
+}
+
 .admin-primary-button {
   min-height: 2.85rem;
   border: 1px solid var(--ink);
@@ -1388,6 +1473,15 @@
   .enquiry-column {
     min-height: 12rem;
   }
+
+  .activity-row {
+    grid-template-columns: auto 1fr;
+    align-items: start;
+  }
+
+  .activity-row time {
+    grid-column: 2;
+  }
 }
 
 @media (max-width: 34rem) {
@@ -1410,6 +1504,12 @@
 
   .metric-grid {
     grid-template-columns: 1fr;
+  }
+
+  .activity-row__content > div {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.35rem;
   }
 }
 

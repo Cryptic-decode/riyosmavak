@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { AdminPortal } from "@/components/admin/admin-portal";
 import { BrandLogo } from "@/components/brand-logo";
 import { LoginForm } from "@/components/admin/login-form";
+import type { ActivityLog } from "@/lib/activity";
 import { getAdmin, getAdminDisplayName } from "@/lib/admin-auth";
 import type { AdminEnquiry } from "@/lib/enquiries";
 import type { InventoryItem } from "@/lib/inventory";
@@ -12,7 +13,7 @@ import { createAdminClient } from "@/lib/supabase/server";
 function DashboardSkeleton() {
   return (
     <main className="admin-shell">
-      <div className="admin-page-loader">Loading enquiries…</div>
+      <div className="admin-page-loader">Loading workspace…</div>
     </main>
   );
 }
@@ -26,8 +27,8 @@ function AdminLogin() {
         </Link>
         <div>
           <p className="eyebrow">Private workspace</p>
-          <h1>Manage customer enquiries in one place.</h1>
-          <p>Review new requests, follow up with customers and keep each enquiry current.</p>
+          <h1>Manage daily operations in one place.</h1>
+          <p>Review customer requests, maintain inventory and keep every follow-up current.</p>
         </div>
         <small>Authorised team members only</small>
       </section>
@@ -56,7 +57,7 @@ async function AdminContent() {
 
   const supabase = createAdminClient();
 
-  const [enquiryResult, inventoryResult, orderResult] = supabase
+  const [enquiryResult, inventoryResult, orderResult, activityResult] = supabase
     ? await Promise.all([
         supabase
           .from("enquiries")
@@ -72,8 +73,14 @@ async function AdminContent() {
           .select("id,customer_name,phone,email,fulfillment_method,delivery_address,preferred_delivery_date,notes,status,created_at,order_request_items(id,inventory_id,product_name,quantity,unit)")
           .order("created_at", { ascending: false })
           .limit(100),
+        supabase
+          .from("activity_logs")
+          .select("id,actor_type,actor_name,action,entity_type,entity_id,summary,metadata,created_at")
+          .order("created_at", { ascending: false })
+          .limit(200),
       ])
     : [
+        { data: null, error: new Error("Database configuration is missing.") },
         { data: null, error: new Error("Database configuration is missing.") },
         { data: null, error: new Error("Database configuration is missing.") },
         { data: null, error: new Error("Database configuration is missing.") },
@@ -86,9 +93,11 @@ async function AdminContent() {
       enquiries={(enquiryResult.data ?? []) as AdminEnquiry[]}
       inventory={(inventoryResult.data ?? []) as InventoryItem[]}
       orders={(orderResult.data ?? []) as AdminOrderRequest[]}
+      activities={(activityResult.data ?? []) as ActivityLog[]}
       enquiryLoadError={Boolean(enquiryResult.error)}
       inventoryLoadError={Boolean(inventoryResult.error)}
       orderLoadError={Boolean(orderResult.error)}
+      activityLoadError={Boolean(activityResult.error)}
     />
   );
 }

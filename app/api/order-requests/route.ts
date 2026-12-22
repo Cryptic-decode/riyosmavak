@@ -1,3 +1,4 @@
+import { recordActivity } from "@/lib/activity";
 import { getOrderReference, validateOrderRequest } from "@/lib/order-requests";
 import { createAdminClient } from "@/lib/supabase/server";
 
@@ -85,8 +86,20 @@ export async function POST(request: Request) {
     );
   }
 
+  const reference = getOrderReference(orderId);
+
+  await recordActivity(supabase, {
+    actorType: "customer",
+    actorName: result.data.name,
+    action: "order_request.created",
+    entityType: "order_request",
+    entityId: orderId,
+    summary: `New order request ${reference} received.`,
+    metadata: { itemCount: items.length },
+  });
+
   return Response.json(
-    { success: true, reference: getOrderReference(orderId) },
+    { success: true, reference },
     { status: 201 },
   );
 }

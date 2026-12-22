@@ -6,7 +6,7 @@ export const siteConfig = {
   email: "riyosmavak@gmail.com",
   phones: ["+234 803 307 7131", "+234 812 223 2272"],
   phoneLinks: ["+2348033077131", "+2348122232272"],
-  whatsapp: "2348033077131",
+  whatsapp: "2348122232272",
   address: {
     street: "23 Unity Estate, Unity Street",
     area: "Awoyaya, Ibeju-Lekki",

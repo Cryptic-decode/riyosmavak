@@ -2,7 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { isAllowedAdmin, requireAdmin } from "@/lib/admin-auth";
+import { getAdminDisplayName, isAllowedAdmin, requireAdmin } from "@/lib/admin-auth";
+import { recordActivity } from "@/lib/activity";
 import { enquiryStatuses, type EnquiryStatus } from "@/lib/enquiries";
 import { inventoryCategories, inventoryStockingMethods, type InventoryStockingMethod } from "@/lib/inventory";
 import { orderRequestStatuses, type OrderRequestStatus } from "@/lib/order-requests";
@@ -49,7 +50,7 @@ export async function loginAdmin(_state: LoginState, formData: FormData): Promis
 }
 
 export async function updateEnquiryStatus(id: string, status: EnquiryStatus) {
-  await requireAdmin();
+  const admin = await requireAdmin();
 
   if (!id || !enquiryStatuses.includes(status)) {
     return { success: false, message: "Choose a valid enquiry status." };
@@ -67,12 +68,23 @@ export async function updateEnquiryStatus(id: string, status: EnquiryStatus) {
     return { success: false, message: "The status could not be updated." };
   }
 
+  await recordActivity(supabase, {
+    actorType: "admin",
+    actorName: getAdminDisplayName(admin),
+    actorId: admin.id,
+    action: "enquiry.status_updated",
+    entityType: "enquiry",
+    entityId: id,
+    summary: `Enquiry marked as ${status}.`,
+    metadata: { status },
+  });
+
   revalidatePath("/admin");
   return { success: true };
 }
 
 export async function updateOrderRequestStatus(id: string, status: OrderRequestStatus) {
-  await requireAdmin();
+  const admin = await requireAdmin();
 
   if (!id || !orderRequestStatuses.includes(status)) {
     return { success: false, message: "Choose a valid order status." };
@@ -90,12 +102,23 @@ export async function updateOrderRequestStatus(id: string, status: OrderRequestS
     return { success: false, message: "The order status could not be updated." };
   }
 
+  await recordActivity(supabase, {
+    actorType: "admin",
+    actorName: getAdminDisplayName(admin),
+    actorId: admin.id,
+    action: "order_request.status_updated",
+    entityType: "order_request",
+    entityId: id,
+    summary: `Order request marked as ${status}.`,
+    metadata: { status },
+  });
+
   revalidatePath("/admin");
   return { success: true };
 }
 
 export async function saveInventoryItem(formData: FormData): Promise<InventoryActionResult> {
-  await requireAdmin();
+  const admin = await requireAdmin();
 
   const id = readFormValue(formData, "id");
   const productName = readFormValue(formData, "product_name");
@@ -139,13 +162,23 @@ export async function saveInventoryItem(formData: FormData): Promise<InventoryAc
     notes: notes || null,
   };
   const query = id
-    ? supabase.from("inventory").update(values).eq("id", id)
-    : supabase.from("inventory").insert(values);
-  const { error } = await query;
+    ? supabase.from("inventory").update(values).eq("id", id).select("id").single()
+    : supabase.from("inventory").insert(values).select("id").single();
+  const { data: savedItem, error } = await query;
 
   if (error) {
     return { success: false, message: "The inventory item could not be saved." };
   }
+
+  await recordActivity(supabase, {
+    actorType: "admin",
+    actorName: getAdminDisplayName(admin),
+    actorId: admin.id,
+    action: id ? "inventory.updated" : "inventory.created",
+    entityType: "inventory",
+    entityId: savedItem.id,
+    summary: `${productName} was ${id ? "updated" : "added"} in inventory.`,
+  });
 
   revalidatePath("/admin");
   return { success: true, message: id ? "Inventory item updated." : "Inventory item added." };
