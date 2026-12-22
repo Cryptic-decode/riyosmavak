@@ -35,7 +35,25 @@ still contact the business using the published phone numbers or email address.
 ```bash
 npm run lint
 npm run build
+npm run check:config
 ```
+
+`check:config` validates the required environment variable names and relationships without printing
+their values. Run it locally and in the deployment environment before release.
+
+## Release checklist
+
+1. Run every Supabase migration in filename order and confirm there are no pending migrations.
+2. Run `npm run check:config`, `npm run lint` and `npm run build`.
+3. Confirm the approved administrator can sign in, update a status and sign out.
+4. Submit one enquiry and one material request using test contact details. Confirm both records appear
+   in the admin portal, then mark them as test records or remove them directly in Supabase.
+5. Configure hosting-level rate limits for `POST /api/enquiries` and `POST /api/order-requests`.
+6. Confirm the production domain, phone links, email links and social preview before launch.
+7. Keep `SUPABASE_SECRET_KEY` server-only. Never add it to browser-exposed environment variables.
+
+The application is designed to fail safely when database configuration is missing, but customer form
+submissions will not be stored until the production Supabase variables and migrations are complete.
 ## Inventory and Google Sheets
 
 Supabase is the operational inventory store used by the website, order requests and admin portal.
