@@ -128,6 +128,12 @@ export default async function Home() {
             </div>
           </article>
         </div>
+        <div className="materials-action">
+          <Link className="button button--dark" href="/order-request">
+            Request materials
+          </Link>
+          <p>No online payment. We will confirm price and availability directly with you.</p>
+        </div>
       </section>
 
       <section className="services-section section" id="services">

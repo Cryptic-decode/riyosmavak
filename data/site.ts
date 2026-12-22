@@ -16,9 +16,9 @@ export const siteConfig = {
 } as const;
 
 export const navigation = [
-  { label: "Materials", href: "#materials" },
-  { label: "What we do", href: "#services" },
-  { label: "Company", href: "#company" },
+  { label: "Materials", href: "/#materials" },
+  { label: "What we do", href: "/#services" },
+  { label: "Company", href: "/#company" },
 ] as const;
 
 export const services = [

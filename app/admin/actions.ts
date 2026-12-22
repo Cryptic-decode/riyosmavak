@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { isAllowedAdmin, requireAdmin } from "@/lib/admin-auth";
 import { enquiryStatuses, type EnquiryStatus } from "@/lib/enquiries";
 import { inventoryCategories, inventoryStockingMethods, type InventoryStockingMethod } from "@/lib/inventory";
+import { orderRequestStatuses, type OrderRequestStatus } from "@/lib/order-requests";
 import { createAdminClient, createAuthClient } from "@/lib/supabase/server";
 
 export type LoginState = {
@@ -64,6 +65,29 @@ export async function updateEnquiryStatus(id: string, status: EnquiryStatus) {
 
   if (error) {
     return { success: false, message: "The status could not be updated." };
+  }
+
+  revalidatePath("/admin");
+  return { success: true };
+}
+
+export async function updateOrderRequestStatus(id: string, status: OrderRequestStatus) {
+  await requireAdmin();
+
+  if (!id || !orderRequestStatuses.includes(status)) {
+    return { success: false, message: "Choose a valid order status." };
+  }
+
+  const supabase = createAdminClient();
+
+  if (!supabase) {
+    return { success: false, message: "The database is not configured." };
+  }
+
+  const { error } = await supabase.from("order_requests").update({ status }).eq("id", id);
+
+  if (error) {
+    return { success: false, message: "The order status could not be updated." };
   }
 
   revalidatePath("/admin");

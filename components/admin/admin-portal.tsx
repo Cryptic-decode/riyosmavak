@@ -5,19 +5,23 @@ import { useMemo, useState } from "react";
 import { BrandLogo } from "@/components/brand-logo";
 import { EnquiryStatusSelect } from "@/components/admin/enquiry-status-select";
 import { InventoryManager } from "@/components/admin/inventory-manager";
+import { OrderBoard } from "@/components/admin/order-board";
 import { SignOutButton } from "@/components/admin/sign-out-button";
 import { enquiryStatuses, type AdminEnquiry, type EnquiryStatus } from "@/lib/enquiries";
 import { getInventoryStatus, type InventoryItem } from "@/lib/inventory";
+import type { AdminOrderRequest } from "@/lib/order-requests";
 
-type PortalView = "overview" | "inventory" | "enquiries";
+type PortalView = "overview" | "inventory" | "orders" | "enquiries";
 
 type AdminPortalProps = {
   adminName: string;
   adminEmail: string;
   enquiries: AdminEnquiry[];
   inventory: InventoryItem[];
+  orders: AdminOrderRequest[];
   enquiryLoadError: boolean;
   inventoryLoadError: boolean;
+  orderLoadError: boolean;
 };
 
 const statusLabels: Record<EnquiryStatus, string> = {
@@ -73,17 +77,22 @@ function getActivity(enquiries: AdminEnquiry[]) {
   });
 }
 
-function Overview({ enquiries, inventory, inventoryLoadError, onOpenInventory }: { enquiries: AdminEnquiry[]; inventory: InventoryItem[]; inventoryLoadError: boolean; onOpenInventory: () => void }) {
+function Overview({ enquiries, inventory, orders, inventoryLoadError, orderLoadError, onOpenInventory }: { enquiries: AdminEnquiry[]; inventory: InventoryItem[]; orders: AdminOrderRequest[]; inventoryLoadError: boolean; orderLoadError: boolean; onOpenInventory: () => void }) {
   const activity = getActivity(enquiries);
   const activityMaximum = Math.max(1, ...activity.map((day) => day.count));
   const activeInventory = inventory.filter((item) => item.stocking_method !== "inactive");
   const inventoryAlerts = activeInventory.filter((item) => ["low_stock", "out_of_stock"].includes(getInventoryStatus(item)));
   const metrics = [
     {
+      label: "New order requests",
+      value: orderLoadError ? "—" : orders.filter((order) => order.status === "new").length,
+      note: orderLoadError ? "Setup required" : "Awaiting first response",
+      highlighted: true,
+    },
+    {
       label: "New enquiries",
       value: enquiries.filter((enquiry) => enquiry.status === "new").length,
       note: "Awaiting first response",
-      highlighted: true,
     },
     {
       label: "Inventory items",
@@ -94,11 +103,6 @@ function Overview({ enquiries, inventory, inventoryLoadError, onOpenInventory }:
       label: "Stock alerts",
       value: inventoryLoadError ? "—" : inventoryAlerts.length,
       note: inventoryLoadError ? "Inventory unavailable" : inventoryAlerts.length ? "Review recommended" : "All levels healthy",
-    },
-    {
-      label: "Open enquiries",
-      value: enquiries.filter((enquiry) => enquiry.status !== "closed").length,
-      note: "Require follow-up",
     },
   ];
 
@@ -286,14 +290,16 @@ function EnquiryBoard({ enquiries }: { enquiries: AdminEnquiry[] }) {
   );
 }
 
-export function AdminPortal({ adminName, adminEmail, enquiries, inventory, enquiryLoadError, inventoryLoadError }: AdminPortalProps) {
+export function AdminPortal({ adminName, adminEmail, enquiries, inventory, orders, enquiryLoadError, inventoryLoadError, orderLoadError }: AdminPortalProps) {
   const [activeView, setActiveView] = useState<PortalView>("overview");
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const newEnquiries = enquiries.filter((enquiry) => enquiry.status === "new").length;
+  const newOrders = orders.filter((order) => order.status === "new").length;
   const today = todayFormatter.format(new Date());
   const titles: Record<PortalView, string> = {
     overview: "Business overview",
     inventory: "Inventory management",
+    orders: "Customer order requests",
     enquiries: "Customer enquiries",
   };
 
@@ -331,7 +337,14 @@ export function AdminPortal({ adminName, adminEmail, enquiries, inventory, enqui
           >
             <span>Inventory</span><i>{inventory.filter((item) => item.stocking_method !== "inactive").length}</i>
           </button>
-          <button type="button" disabled><span>Orders</span><i>Soon</i></button>
+          <button
+            className={activeView === "orders" ? "active" : ""}
+            type="button"
+            aria-pressed={activeView === "orders"}
+            onClick={() => selectView("orders")}
+          >
+            <span>Order requests</span><i>{orderLoadError ? "—" : newOrders}</i>
+          </button>
           <button
             className={activeView === "enquiries" ? "active" : ""}
             type="button"
@@ -375,9 +388,11 @@ export function AdminPortal({ adminName, adminEmail, enquiries, inventory, enqui
             <p>Check the Supabase configuration and refresh this page.</p>
           </div>
         ) : activeView === "overview" ? (
-          <Overview enquiries={enquiries} inventory={inventory} inventoryLoadError={inventoryLoadError} onOpenInventory={() => selectView("inventory")} />
+          <Overview enquiries={enquiries} inventory={inventory} orders={orders} inventoryLoadError={inventoryLoadError} orderLoadError={orderLoadError} onOpenInventory={() => selectView("inventory")} />
         ) : activeView === "inventory" ? (
           <InventoryManager items={inventory} hasLoadError={inventoryLoadError} />
+        ) : activeView === "orders" ? (
+          <OrderBoard orders={orders} hasLoadError={orderLoadError} />
         ) : (
           <EnquiryBoard enquiries={enquiries} />
         )}

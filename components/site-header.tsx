@@ -5,7 +5,11 @@ import { useEffect, useRef, useState } from "react";
 import { BrandLogo } from "@/components/brand-logo";
 import { navigation } from "@/data/site";
 
-export function SiteHeader() {
+type SiteHeaderProps = {
+  darkBackground?: boolean;
+};
+
+export function SiteHeader({ darkBackground = false }: SiteHeaderProps) {
   const [isOpen, setIsOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -30,8 +34,8 @@ export function SiteHeader() {
   const closeMenu = () => setIsOpen(false);
 
   return (
-    <header className="site-header">
-      <Link href="#top" aria-label="Riyos Mavak home" onClick={closeMenu}>
+    <header className={`site-header${darkBackground ? " site-header--dark" : ""}`}>
+      <Link href="/#top" aria-label="Riyos Mavak home" onClick={closeMenu}>
         <BrandLogo inverse />
       </Link>
 
@@ -58,8 +62,8 @@ export function SiteHeader() {
             {item.label}
           </Link>
         ))}
-        <Link className="navigation-cta" href="#enquiry" onClick={closeMenu}>
-          Request a quote
+        <Link className="navigation-cta" href="/order-request" onClick={closeMenu}>
+          Request materials
         </Link>
       </nav>
     </header>

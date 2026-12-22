@@ -6,6 +6,7 @@ import { LoginForm } from "@/components/admin/login-form";
 import { getAdmin, getAdminDisplayName } from "@/lib/admin-auth";
 import type { AdminEnquiry } from "@/lib/enquiries";
 import type { InventoryItem } from "@/lib/inventory";
+import type { AdminOrderRequest } from "@/lib/order-requests";
 import { createAdminClient } from "@/lib/supabase/server";
 
 function DashboardSkeleton() {
@@ -55,7 +56,7 @@ async function AdminContent() {
 
   const supabase = createAdminClient();
 
-  const [enquiryResult, inventoryResult] = supabase
+  const [enquiryResult, inventoryResult, orderResult] = supabase
     ? await Promise.all([
         supabase
           .from("enquiries")
@@ -66,8 +67,14 @@ async function AdminContent() {
           .from("inventory")
           .select("id,product_name,brand_or_variant,category,unit,stock_quantity,reorder_level,selling_price,stocking_method,notes,created_at,updated_at")
           .order("product_name"),
+        supabase
+          .from("order_requests")
+          .select("id,customer_name,phone,email,fulfillment_method,delivery_address,preferred_delivery_date,notes,status,created_at,order_request_items(id,inventory_id,product_name,quantity,unit)")
+          .order("created_at", { ascending: false })
+          .limit(100),
       ])
     : [
+        { data: null, error: new Error("Database configuration is missing.") },
         { data: null, error: new Error("Database configuration is missing.") },
         { data: null, error: new Error("Database configuration is missing.") },
       ];
@@ -78,8 +85,10 @@ async function AdminContent() {
       adminEmail={admin.email ?? ""}
       enquiries={(enquiryResult.data ?? []) as AdminEnquiry[]}
       inventory={(inventoryResult.data ?? []) as InventoryItem[]}
+      orders={(orderResult.data ?? []) as AdminOrderRequest[]}
       enquiryLoadError={Boolean(enquiryResult.error)}
       inventoryLoadError={Boolean(inventoryResult.error)}
+      orderLoadError={Boolean(orderResult.error)}
     />
   );
 }

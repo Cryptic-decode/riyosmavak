@@ -119,7 +119,7 @@ export function EnquiryForm() {
           value={selectedSubject}
           onChange={setSelectedSubject}
           placeholder="Choose an enquiry type"
-          classNamePrefix="enquiry-select"
+          classNamePrefix="form-select"
           isDisabled={isSubmitting}
           isSearchable={false}
           required

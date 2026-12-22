@@ -35,3 +35,26 @@ Without Supabase credentials, the form offers WhatsApp as a fallback and does no
 npm run lint
 npm run build
 ```
+## Inventory and Google Sheets
+
+Supabase is the operational inventory store used by the website, order requests and admin portal.
+The inventory access used by the customer order form is isolated in `lib/inventory-catalog.ts`, so a
+Google Sheets sync can be added without changing the customer or admin interfaces.
+
+When the inventory sheet is available, use one row per inventory item and retain the Supabase `id`
+as the stable row identifier. The planned sheet columns are:
+
+1. `id`
+2. `product_name`
+3. `brand_or_variant`
+4. `category`
+5. `unit`
+6. `stock_quantity`
+7. `reorder_level`
+8. `selling_price`
+9. `stocking_method`
+10. `notes`
+
+Set `GOOGLE_INVENTORY_SHEET_ID` and `GOOGLE_INVENTORY_SHEET_RANGE` only when the sheet and its
+access credentials are ready. A scheduled sync into Supabase is preferred to querying Google Sheets
+on every customer request.
