@@ -166,7 +166,7 @@ export default async function Home() {
           <p className="eyebrow eyebrow--dark">About Riyos Mavak</p>
           <h2>Local support for building, property and trade.</h2>
           <p>
-            Based in Awoyaya, Lagos, Riyos Mavak Limited supplies building materials, produces
+            Based in Ibeju-Lekki, Lagos, Riyos Mavak Limited supplies building materials, produces
             concrete blocks and handles property, import and export enquiries.
           </p>
         </div>
